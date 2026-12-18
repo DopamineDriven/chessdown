@@ -1,0 +1,22 @@
+{
+  "editor.bracketPairColorization.enabled": false,
+  "editor.defaultFormatter": "oxc.oxc-vscode",
+  "prettier.arrowParens": "always",
+  "[rust]": {"editor.defaultFormatter": "rust-lang.rust-analyzer"},
+  "[toml]": {"editor.defaultFormatter": "tamasfe.even-better-toml"},
+  "[json]": {"editor.defaultFormatter": "oxc.oxc-vscode"},
+  "[typescript]": {"editor.defaultFormatter": "oxc.oxc-vscode"},
+  "prettier.jsxSingleQuote": true,
+  "prettier.bracketSameLine": true,
+  "js/ts.preferences.preferTypeOnlyAutoImports": true,
+  "prettier.trailingComma": "none",
+  "oxc.enable.oxfmt": true,
+  "js/ts.tsdk.path": "node_modules/tsrs/tsdk",
+  "js/ts.hover.maximumLength": 1000,
+  "js/ts.tsdk.promptToUseWorkspaceVersion": true,
+  "js/ts.experimental.useTsgo": true,
+  "github.copilot.enable": {
+    "*": false
+  },
+  "github.copilot.nextEditSuggestions.enabled": false
+}
