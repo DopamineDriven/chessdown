@@ -7,7 +7,6 @@ rust-version.workspace = true
 
 [dependencies]
 arrayvec.workspace  = true
-bitflags.workspace  = true
 thiserror.workspace = true
 serde               = { workspace = true, optional = true }
 rayon = { workspace = true, optional = true }

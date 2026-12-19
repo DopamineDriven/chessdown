@@ -1,0 +1,248 @@
+# Scripted games for every runtime to replay. Written by the tests of the chessdown crate:
+# CHESSDOWN_WRITE_FIXTURES=1 cargo test -p chessdown fixtures
+# and checked by the same tests without the variable. Not to be edited by hand.
+#
+# A line that begins `game` names the game that follows. Every other line is one command and
+# what the game is after it, in fourteen fields with a tab between them:
+#
+#  1 command      start, fen, play, undo, redo or inspect
+#  2 argument     the number of a start, a FEN, a move, the ply to look at, or -
+#  3 outcome      start and fen: ok
+#                 play: played, illegal, malformed or game-over
+#                 undo and redo: done or nothing
+#                 inspect: seen or nothing
+#  4 revision     how many times the game has changed
+#  5 start        the number of the game's start, or - when it is none of the 960
+#  6 status       ongoing, checkmate and the winner, or draw and the reason
+#  7 can undo     true or false
+#  8 can redo     true or false
+#  9 ply          how many moves were played to reach the position
+# 10 fen          the position
+# 11 check        whether the side to move is in check, true or false
+# 12 repetitions  how often the position has stood, this time included
+# 13 last move    the move that gave the position, or -: the move, its notation, the piece
+#                 that moved, the piece it took or -, and its kind. A kind is normal,
+#                 en-passant and the square of the pawn taken, or castle and the wing, where
+#                 the king lands, where the rook stood and where the rook lands
+# 14 legal moves  each as move:notation, in the order of the moves' text, or -
+#
+# Fields 9 to 14 are the position the game has reached. After an inspect that sees a position
+# they are the position seen.
+
+game	castle-rook-only
+fen	4k3/8/8/8/8/8/8/6KR w H - 0 1	ok	0	-	ongoing	false	false	0	4k3/8/8/8/8/8/8/6KR w H - 0 1	false	1	-	g1f1:Kf1 g1f2:Kf2 g1g2:Kg2 g1h1:O-O g1h2:Kh2 h1h2:Rh2 h1h3:Rh3 h1h4:Rh4 h1h5:Rh5 h1h6:Rh6 h1h7:Rh7 h1h8:Rh8+
+play	g1h1	played	1	-	ongoing	true	false	1	4k3/8/8/8/8/8/8/5RK1 b - - 1 1	false	1	g1h1 O-O k - castle king g1 h1 f1	e8d7:Kd7 e8d8:Kd8 e8e7:Ke7
+undo	-	done	2	-	ongoing	false	true	0	4k3/8/8/8/8/8/8/6KR w H - 0 1	false	1	-	g1f1:Kf1 g1f2:Kf2 g1g2:Kg2 g1h1:O-O g1h2:Kh2 h1h2:Rh2 h1h3:Rh3 h1h4:Rh4 h1h5:Rh5 h1h6:Rh6 h1h7:Rh7 h1h8:Rh8+
+redo	-	done	3	-	ongoing	true	false	1	4k3/8/8/8/8/8/8/5RK1 b - - 1 1	false	1	g1h1 O-O k - castle king g1 h1 f1	e8d7:Kd7 e8d8:Kd8 e8e7:Ke7
+
+game	castle-king-only
+fen	4k3/8/8/8/8/8/8/3RK3 w D - 0 1	ok	0	-	ongoing	false	false	0	4k3/8/8/8/8/8/8/3RK3 w D - 0 1	false	1	-	d1a1:Ra1 d1b1:Rb1 d1c1:Rc1 d1d2:Rd2 d1d3:Rd3 d1d4:Rd4 d1d5:Rd5 d1d6:Rd6 d1d7:Rd7 d1d8:Rd8+ e1d1:O-O-O e1d2:Kd2 e1e2:Ke2 e1f1:Kf1 e1f2:Kf2
+play	e1d1	played	1	-	ongoing	true	false	1	4k3/8/8/8/8/8/8/2KR4 b - - 1 1	false	1	e1d1 O-O-O k - castle queen c1 d1 d1	e8e7:Ke7 e8f7:Kf7 e8f8:Kf8
+undo	-	done	2	-	ongoing	false	true	0	4k3/8/8/8/8/8/8/3RK3 w D - 0 1	false	1	-	d1a1:Ra1 d1b1:Rb1 d1c1:Rc1 d1d2:Rd2 d1d3:Rd3 d1d4:Rd4 d1d5:Rd5 d1d6:Rd6 d1d7:Rd7 d1d8:Rd8+ e1d1:O-O-O e1d2:Kd2 e1e2:Ke2 e1f1:Kf1 e1f2:Kf2
+redo	-	done	3	-	ongoing	true	false	1	4k3/8/8/8/8/8/8/2KR4 b - - 1 1	false	1	e1d1 O-O-O k - castle queen c1 d1 d1	e8e7:Ke7 e8f7:Kf7 e8f8:Kf8
+
+game	castle-king-and-rook-change-places
+fen	4k3/8/8/8/8/8/8/5KR1 w G - 0 1	ok	0	-	ongoing	false	false	0	4k3/8/8/8/8/8/8/5KR1 w G - 0 1	false	1	-	f1e1:Ke1 f1e2:Ke2 f1f2:Kf2 f1g1:O-O f1g2:Kg2 g1g2:Rg2 g1g3:Rg3 g1g4:Rg4 g1g5:Rg5 g1g6:Rg6 g1g7:Rg7 g1g8:Rg8+ g1h1:Rh1
+play	f1g1	played	1	-	ongoing	true	false	1	4k3/8/8/8/8/8/8/5RK1 b - - 1 1	false	1	f1g1 O-O k - castle king g1 g1 f1	e8d7:Kd7 e8d8:Kd8 e8e7:Ke7
+undo	-	done	2	-	ongoing	false	true	0	4k3/8/8/8/8/8/8/5KR1 w G - 0 1	false	1	-	f1e1:Ke1 f1e2:Ke2 f1f2:Kf2 f1g1:O-O f1g2:Kg2 g1g2:Rg2 g1g3:Rg3 g1g4:Rg4 g1g5:Rg5 g1g6:Rg6 g1g7:Rg7 g1g8:Rg8+ g1h1:Rh1
+redo	-	done	3	-	ongoing	true	false	1	4k3/8/8/8/8/8/8/5RK1 b - - 1 1	false	1	f1g1 O-O k - castle king g1 g1 f1	e8d7:Kd7 e8d8:Kd8 e8e7:Ke7
+
+game	castle-king-and-rook-both-move
+fen	4k3/8/8/8/8/8/8/4K2R w H - 0 1	ok	0	-	ongoing	false	false	0	4k3/8/8/8/8/8/8/4K2R w H - 0 1	false	1	-	e1d1:Kd1 e1d2:Kd2 e1e2:Ke2 e1f1:Kf1 e1f2:Kf2 e1h1:O-O h1f1:Rf1 h1g1:Rg1 h1h2:Rh2 h1h3:Rh3 h1h4:Rh4 h1h5:Rh5 h1h6:Rh6 h1h7:Rh7 h1h8:Rh8+
+play	e1h1	played	1	-	ongoing	true	false	1	4k3/8/8/8/8/8/8/5RK1 b - - 1 1	false	1	e1h1 O-O k - castle king g1 h1 f1	e8d7:Kd7 e8d8:Kd8 e8e7:Ke7
+undo	-	done	2	-	ongoing	false	true	0	4k3/8/8/8/8/8/8/4K2R w H - 0 1	false	1	-	e1d1:Kd1 e1d2:Kd2 e1e2:Ke2 e1f1:Kf1 e1f2:Kf2 e1h1:O-O h1f1:Rf1 h1g1:Rg1 h1h2:Rh2 h1h3:Rh3 h1h4:Rh4 h1h5:Rh5 h1h6:Rh6 h1h7:Rh7 h1h8:Rh8+
+redo	-	done	3	-	ongoing	true	false	1	4k3/8/8/8/8/8/8/5RK1 b - - 1 1	false	1	e1h1 O-O k - castle king g1 h1 f1	e8d7:Kd7 e8d8:Kd8 e8e7:Ke7
+
+game	castle-rook-lands-where-the-king-stood
+fen	4k3/8/8/8/8/8/8/5K1R w H - 0 1	ok	0	-	ongoing	false	false	0	4k3/8/8/8/8/8/8/5K1R w H - 0 1	false	1	-	f1e1:Ke1 f1e2:Ke2 f1f2:Kf2 f1g1:Kg1 f1g2:Kg2 f1h1:O-O h1g1:Rg1 h1h2:Rh2 h1h3:Rh3 h1h4:Rh4 h1h5:Rh5 h1h6:Rh6 h1h7:Rh7 h1h8:Rh8+
+play	f1h1	played	1	-	ongoing	true	false	1	4k3/8/8/8/8/8/8/5RK1 b - - 1 1	false	1	f1h1 O-O k - castle king g1 h1 f1	e8d7:Kd7 e8d8:Kd8 e8e7:Ke7
+undo	-	done	2	-	ongoing	false	true	0	4k3/8/8/8/8/8/8/5K1R w H - 0 1	false	1	-	f1e1:Ke1 f1e2:Ke2 f1f2:Kf2 f1g1:Kg1 f1g2:Kg2 f1h1:O-O h1g1:Rg1 h1h2:Rh2 h1h3:Rh3 h1h4:Rh4 h1h5:Rh5 h1h6:Rh6 h1h7:Rh7 h1h8:Rh8+
+redo	-	done	3	-	ongoing	true	false	1	4k3/8/8/8/8/8/8/5RK1 b - - 1 1	false	1	f1h1 O-O k - castle king g1 h1 f1	e8d7:Kd7 e8d8:Kd8 e8e7:Ke7
+
+game	castle-king-crosses-the-rook
+fen	k7/8/8/8/8/8/8/3KR3 w E - 0 1	ok	0	-	ongoing	false	false	0	k7/8/8/8/8/8/8/3KR3 w E - 0 1	false	1	-	d1c1:Kc1 d1c2:Kc2 d1d2:Kd2 d1e1:O-O d1e2:Ke2 e1e2:Re2 e1e3:Re3 e1e4:Re4 e1e5:Re5 e1e6:Re6 e1e7:Re7 e1e8:Re8+ e1f1:Rf1 e1g1:Rg1 e1h1:Rh1
+play	d1e1	played	1	-	ongoing	true	false	1	k7/8/8/8/8/8/8/5RK1 b - - 1 1	false	1	d1e1 O-O k - castle king g1 e1 f1	a8a7:Ka7 a8b7:Kb7 a8b8:Kb8
+undo	-	done	2	-	ongoing	false	true	0	k7/8/8/8/8/8/8/3KR3 w E - 0 1	false	1	-	d1c1:Kc1 d1c2:Kc2 d1d2:Kd2 d1e1:O-O d1e2:Ke2 e1e2:Re2 e1e3:Re3 e1e4:Re4 e1e5:Re5 e1e6:Re6 e1e7:Re7 e1e8:Re8+ e1f1:Rf1 e1g1:Rg1 e1h1:Rh1
+redo	-	done	3	-	ongoing	true	false	1	k7/8/8/8/8/8/8/5RK1 b - - 1 1	false	1	d1e1 O-O k - castle king g1 e1 f1	a8a7:Ka7 a8b7:Kb7 a8b8:Kb8
+
+game	castle-king-lands-where-the-rook-stood
+fen	2r1k3/8/8/8/8/8/8/4K3 b c - 0 1	ok	0	-	ongoing	false	false	0	2r1k3/8/8/8/8/8/8/4K3 b c - 0 1	false	1	-	c8a8:Ra8 c8b8:Rb8 c8c1:Rc1+ c8c2:Rc2 c8c3:Rc3 c8c4:Rc4 c8c5:Rc5 c8c6:Rc6 c8c7:Rc7 c8d8:Rd8 e8c8:O-O-O e8d7:Kd7 e8d8:Kd8 e8e7:Ke7 e8f7:Kf7 e8f8:Kf8
+play	e8c8	played	1	-	ongoing	true	false	1	2kr4/8/8/8/8/8/8/4K3 w - - 1 2	false	1	e8c8 O-O-O k - castle queen c8 c8 d8	e1e2:Ke2 e1f1:Kf1 e1f2:Kf2
+undo	-	done	2	-	ongoing	false	true	0	2r1k3/8/8/8/8/8/8/4K3 b c - 0 1	false	1	-	c8a8:Ra8 c8b8:Rb8 c8c1:Rc1+ c8c2:Rc2 c8c3:Rc3 c8c4:Rc4 c8c5:Rc5 c8c6:Rc6 c8c7:Rc7 c8d8:Rd8 e8c8:O-O-O e8d7:Kd7 e8d8:Kd8 e8e7:Ke7 e8f7:Kf7 e8f8:Kf8
+redo	-	done	3	-	ongoing	true	false	1	2kr4/8/8/8/8/8/8/4K3 w - - 1 2	false	1	e8c8 O-O-O k - castle queen c8 c8 d8	e1e2:Ke2 e1f1:Kf1 e1f2:Kf2
+
+game	a-rook-that-goes-home-brings-no-right-back
+fen	4k3/8/8/8/8/8/8/4K2R w H - 0 1	ok	0	-	ongoing	false	false	0	4k3/8/8/8/8/8/8/4K2R w H - 0 1	false	1	-	e1d1:Kd1 e1d2:Kd2 e1e2:Ke2 e1f1:Kf1 e1f2:Kf2 e1h1:O-O h1f1:Rf1 h1g1:Rg1 h1h2:Rh2 h1h3:Rh3 h1h4:Rh4 h1h5:Rh5 h1h6:Rh6 h1h7:Rh7 h1h8:Rh8+
+play	h1h2	played	1	-	ongoing	true	false	1	4k3/8/8/8/8/8/7R/4K3 b - - 1 1	false	1	h1h2 Rh2 r - normal	e8d7:Kd7 e8d8:Kd8 e8e7:Ke7 e8f7:Kf7 e8f8:Kf8
+play	e8d8	played	2	-	ongoing	true	false	2	3k4/8/8/8/8/8/7R/4K3 w - - 2 2	false	1	e8d8 Kd8 k - normal	e1d1:Kd1 e1d2:Kd2 e1e2:Ke2 e1f1:Kf1 e1f2:Kf2 h2a2:Ra2 h2b2:Rb2 h2c2:Rc2 h2d2:Rd2+ h2e2:Re2 h2f2:Rf2 h2g2:Rg2 h2h1:Rh1 h2h3:Rh3 h2h4:Rh4 h2h5:Rh5 h2h6:Rh6 h2h7:Rh7 h2h8:Rh8+
+play	h2h1	played	3	-	ongoing	true	false	3	3k4/8/8/8/8/8/8/4K2R b - - 3 2	false	1	h2h1 Rh1 r - normal	d8c7:Kc7 d8c8:Kc8 d8d7:Kd7 d8e7:Ke7 d8e8:Ke8
+play	d8e8	played	4	-	ongoing	true	false	4	4k3/8/8/8/8/8/8/4K2R w - - 4 3	false	1	d8e8 Ke8 k - normal	e1d1:Kd1 e1d2:Kd2 e1e2:Ke2 e1f1:Kf1 e1f2:Kf2 h1f1:Rf1 h1g1:Rg1 h1h2:Rh2 h1h3:Rh3 h1h4:Rh4 h1h5:Rh5 h1h6:Rh6 h1h7:Rh7 h1h8:Rh8+
+play	e1h1	illegal	4	-	ongoing	true	false	4	4k3/8/8/8/8/8/8/4K2R w - - 4 3	false	1	d8e8 Ke8 k - normal	e1d1:Kd1 e1d2:Kd2 e1e2:Ke2 e1f1:Kf1 e1f2:Kf2 h1f1:Rf1 h1g1:Rg1 h1h2:Rh2 h1h3:Rh3 h1h4:Rh4 h1h5:Rh5 h1h6:Rh6 h1h7:Rh7 h1h8:Rh8+
+undo	-	done	5	-	ongoing	true	true	3	3k4/8/8/8/8/8/8/4K2R b - - 3 2	false	1	h2h1 Rh1 r - normal	d8c7:Kc7 d8c8:Kc8 d8d7:Kd7 d8e7:Ke7 d8e8:Ke8
+undo	-	done	6	-	ongoing	true	true	2	3k4/8/8/8/8/8/7R/4K3 w - - 2 2	false	1	e8d8 Kd8 k - normal	e1d1:Kd1 e1d2:Kd2 e1e2:Ke2 e1f1:Kf1 e1f2:Kf2 h2a2:Ra2 h2b2:Rb2 h2c2:Rc2 h2d2:Rd2+ h2e2:Re2 h2f2:Rf2 h2g2:Rg2 h2h1:Rh1 h2h3:Rh3 h2h4:Rh4 h2h5:Rh5 h2h6:Rh6 h2h7:Rh7 h2h8:Rh8+
+undo	-	done	7	-	ongoing	true	true	1	4k3/8/8/8/8/8/7R/4K3 b - - 1 1	false	1	h1h2 Rh2 r - normal	e8d7:Kd7 e8d8:Kd8 e8e7:Ke7 e8f7:Kf7 e8f8:Kf8
+undo	-	done	8	-	ongoing	false	true	0	4k3/8/8/8/8/8/8/4K2R w H - 0 1	false	1	-	e1d1:Kd1 e1d2:Kd2 e1e2:Ke2 e1f1:Kf1 e1f2:Kf2 e1h1:O-O h1f1:Rf1 h1g1:Rg1 h1h2:Rh2 h1h3:Rh3 h1h4:Rh4 h1h5:Rh5 h1h6:Rh6 h1h7:Rh7 h1h8:Rh8+
+play	e1h1	played	9	-	ongoing	true	false	1	4k3/8/8/8/8/8/8/5RK1 b - - 1 1	false	1	e1h1 O-O k - castle king g1 h1 f1	e8d7:Kd7 e8d8:Kd8 e8e7:Ke7
+
+game	a-capture-on-a-rooks-square-costs-both-sides-a-right
+fen	r3k2r/8/8/8/8/8/8/R3K2R w HAha - 0 1	ok	0	-	ongoing	false	false	0	r3k2r/8/8/8/8/8/8/R3K2R w HAha - 0 1	false	1	-	a1a2:Ra2 a1a3:Ra3 a1a4:Ra4 a1a5:Ra5 a1a6:Ra6 a1a7:Ra7 a1a8:Rxa8+ a1b1:Rb1 a1c1:Rc1 a1d1:Rd1 e1a1:O-O-O e1d1:Kd1 e1d2:Kd2 e1e2:Ke2 e1f1:Kf1 e1f2:Kf2 e1h1:O-O h1f1:Rf1 h1g1:Rg1 h1h2:Rh2 h1h3:Rh3 h1h4:Rh4 h1h5:Rh5 h1h6:Rh6 h1h7:Rh7 h1h8:Rxh8+
+play	a1a8	played	1	-	ongoing	true	false	1	R3k2r/8/8/8/8/8/8/4K2R b Hh - 0 1	true	1	a1a8 Rxa8+ r r normal	e8d7:Kd7 e8e7:Ke7 e8f7:Kf7
+play	e8e7	played	2	-	ongoing	true	false	2	R6r/4k3/8/8/8/8/8/4K2R w H - 1 2	false	1	e8e7 Ke7 k - normal	a8a1:Ra1 a8a2:Ra2 a8a3:Ra3 a8a4:Ra4 a8a5:Ra5 a8a6:Ra6 a8a7:Ra7+ a8b8:Rb8 a8c8:Rc8 a8d8:Rd8 a8e8:Re8+ a8f8:Rf8 a8g8:Rg8 a8h8:Raxh8 e1d1:Kd1 e1d2:Kd2 e1e2:Ke2 e1f1:Kf1 e1f2:Kf2 e1h1:O-O h1f1:Rf1 h1g1:Rg1 h1h2:Rh2 h1h3:Rh3 h1h4:Rh4 h1h5:Rh5 h1h6:Rh6 h1h7:Rh7+ h1h8:Rhxh8
+play	e1h1	played	3	-	ongoing	true	false	3	R6r/4k3/8/8/8/8/8/5RK1 b - - 2 2	false	1	e1h1 O-O k - castle king g1 h1 f1	e7d6:Kd6 e7d7:Kd7 e7e6:Ke6 h8a8:Rxa8 h8b8:Rb8 h8c8:Rc8 h8d8:Rd8 h8e8:Re8 h8f8:Rf8 h8g8:Rg8+ h8h1:Rh1+ h8h2:Rh2 h8h3:Rh3 h8h4:Rh4 h8h5:Rh5 h8h6:Rh6 h8h7:Rh7
+
+game	no-castle-across-an-attacked-square
+fen	4k3/8/8/8/8/5r2/8/4K2R w H - 0 1	ok	0	-	ongoing	false	false	0	4k3/8/8/8/8/5r2/8/4K2R w H - 0 1	false	1	-	e1d1:Kd1 e1d2:Kd2 e1e2:Ke2 h1f1:Rf1 h1g1:Rg1 h1h2:Rh2 h1h3:Rh3 h1h4:Rh4 h1h5:Rh5 h1h6:Rh6 h1h7:Rh7 h1h8:Rh8+
+play	e1h1	illegal	0	-	ongoing	false	false	0	4k3/8/8/8/8/5r2/8/4K2R w H - 0 1	false	1	-	e1d1:Kd1 e1d2:Kd2 e1e2:Ke2 h1f1:Rf1 h1g1:Rg1 h1h2:Rh2 h1h3:Rh3 h1h4:Rh4 h1h5:Rh5 h1h6:Rh6 h1h7:Rh7 h1h8:Rh8+
+play	e1e2	played	1	-	ongoing	true	false	1	4k3/8/8/8/8/5r2/4K3/7R b - - 1 1	false	1	e1e2 Ke2 k - normal	e8d7:Kd7 e8d8:Kd8 e8e7:Ke7 e8f7:Kf7 e8f8:Kf8 f3a3:Ra3 f3b3:Rb3 f3c3:Rc3 f3d3:Rd3 f3e3:Re3+ f3f1:Rf1 f3f2:Rf2+ f3f4:Rf4 f3f5:Rf5 f3f6:Rf6 f3f7:Rf7 f3f8:Rf8 f3g3:Rg3 f3h3:Rh3
+
+game	no-castle-when-the-rook-shields-the-king
+fen	4k3/8/8/8/8/8/8/qRK5 w B - 0 1	ok	0	-	ongoing	false	false	0	4k3/8/8/8/8/8/8/qRK5 w B - 0 1	false	1	-	b1a1:Rxa1 c1c2:Kc2 c1d1:Kd1 c1d2:Kd2
+play	c1b1	illegal	0	-	ongoing	false	false	0	4k3/8/8/8/8/8/8/qRK5 w B - 0 1	false	1	-	b1a1:Rxa1 c1c2:Kc2 c1d1:Kd1 c1d2:Kd2
+play	b1a1	played	1	-	ongoing	true	false	1	4k3/8/8/8/8/8/8/R1K5 b - - 0 1	false	1	b1a1 Rxa1 r q normal	e8d7:Kd7 e8d8:Kd8 e8e7:Ke7 e8f7:Kf7 e8f8:Kf8
+
+game	checkmate
+start	518	ok	0	518	ongoing	false	false	0	rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w HAha - 0 1	false	1	-	a2a3:a3 a2a4:a4 b1a3:Na3 b1c3:Nc3 b2b3:b3 b2b4:b4 c2c3:c3 c2c4:c4 d2d3:d3 d2d4:d4 e2e3:e3 e2e4:e4 f2f3:f3 f2f4:f4 g1f3:Nf3 g1h3:Nh3 g2g3:g3 g2g4:g4 h2h3:h3 h2h4:h4
+play	f2f3	played	1	518	ongoing	true	false	1	rnbqkbnr/pppppppp/8/8/8/5P2/PPPPP1PP/RNBQKBNR b HAha - 0 1	false	1	f2f3 f3 p - normal	a7a5:a5 a7a6:a6 b7b5:b5 b7b6:b6 b8a6:Na6 b8c6:Nc6 c7c5:c5 c7c6:c6 d7d5:d5 d7d6:d6 e7e5:e5 e7e6:e6 f7f5:f5 f7f6:f6 g7g5:g5 g7g6:g6 g8f6:Nf6 g8h6:Nh6 h7h5:h5 h7h6:h6
+play	e7e5	played	2	518	ongoing	true	false	2	rnbqkbnr/pppp1ppp/8/4p3/8/5P2/PPPPP1PP/RNBQKBNR w HAha - 0 2	false	1	e7e5 e5 p - normal	a2a3:a3 a2a4:a4 b1a3:Na3 b1c3:Nc3 b2b3:b3 b2b4:b4 c2c3:c3 c2c4:c4 d2d3:d3 d2d4:d4 e1f2:Kf2 e2e3:e3 e2e4:e4 f3f4:f4 g1h3:Nh3 g2g3:g3 g2g4:g4 h2h3:h3 h2h4:h4
+play	g2g4	played	3	518	ongoing	true	false	3	rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b HAha - 0 2	false	1	g2g4 g4 p - normal	a7a5:a5 a7a6:a6 b7b5:b5 b7b6:b6 b8a6:Na6 b8c6:Nc6 c7c5:c5 c7c6:c6 d7d5:d5 d7d6:d6 d8e7:Qe7 d8f6:Qf6 d8g5:Qg5 d8h4:Qh4# e5e4:e4 e8e7:Ke7 f7f5:f5 f7f6:f6 f8a3:Ba3 f8b4:Bb4 f8c5:Bc5 f8d6:Bd6 f8e7:Be7 g7g5:g5 g7g6:g6 g8e7:Ne7 g8f6:Nf6 g8h6:Nh6 h7h5:h5 h7h6:h6
+play	d8h4	played	4	518	checkmate black	true	false	4	rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w HAha - 1 3	true	1	d8h4 Qh4# q - normal	-
+play	a2a3	game-over	4	518	checkmate black	true	false	4	rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w HAha - 1 3	true	1	d8h4 Qh4# q - normal	-
+play	a2a9	malformed	4	518	checkmate black	true	false	4	rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w HAha - 1 3	true	1	d8h4 Qh4# q - normal	-
+undo	-	done	5	518	ongoing	true	true	3	rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b HAha - 0 2	false	1	g2g4 g4 p - normal	a7a5:a5 a7a6:a6 b7b5:b5 b7b6:b6 b8a6:Na6 b8c6:Nc6 c7c5:c5 c7c6:c6 d7d5:d5 d7d6:d6 d8e7:Qe7 d8f6:Qf6 d8g5:Qg5 d8h4:Qh4# e5e4:e4 e8e7:Ke7 f7f5:f5 f7f6:f6 f8a3:Ba3 f8b4:Bb4 f8c5:Bc5 f8d6:Bd6 f8e7:Be7 g7g5:g5 g7g6:g6 g8e7:Ne7 g8f6:Nf6 g8h6:Nh6 h7h5:h5 h7h6:h6
+redo	-	done	6	518	checkmate black	true	false	4	rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w HAha - 1 3	true	1	d8h4 Qh4# q - normal	-
+undo	-	done	7	518	ongoing	true	true	3	rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b HAha - 0 2	false	1	g2g4 g4 p - normal	a7a5:a5 a7a6:a6 b7b5:b5 b7b6:b6 b8a6:Na6 b8c6:Nc6 c7c5:c5 c7c6:c6 d7d5:d5 d7d6:d6 d8e7:Qe7 d8f6:Qf6 d8g5:Qg5 d8h4:Qh4# e5e4:e4 e8e7:Ke7 f7f5:f5 f7f6:f6 f8a3:Ba3 f8b4:Bb4 f8c5:Bc5 f8d6:Bd6 f8e7:Be7 g7g5:g5 g7g6:g6 g8e7:Ne7 g8f6:Nf6 g8h6:Nh6 h7h5:h5 h7h6:h6
+play	d7d6	played	8	518	ongoing	true	false	4	rnbqkbnr/ppp2ppp/3p4/4p3/6P1/5P2/PPPPP2P/RNBQKBNR w HAha - 0 3	false	1	d7d6 d6 p - normal	a2a3:a3 a2a4:a4 b1a3:Na3 b1c3:Nc3 b2b3:b3 b2b4:b4 c2c3:c3 c2c4:c4 d2d3:d3 d2d4:d4 e1f2:Kf2 e2e3:e3 e2e4:e4 f1g2:Bg2 f1h3:Bh3 f3f4:f4 g1h3:Nh3 g4g5:g5 h2h3:h3 h2h4:h4
+
+game	stalemate
+fen	7k/8/6K1/8/8/8/8/5Q2 w - - 0 1	ok	0	-	ongoing	false	false	0	7k/8/6K1/8/8/8/8/5Q2 w - - 0 1	false	1	-	f1a1:Qa1+ f1a6:Qa6 f1b1:Qb1 f1b5:Qb5 f1c1:Qc1 f1c4:Qc4 f1d1:Qd1 f1d3:Qd3 f1e1:Qe1 f1e2:Qe2 f1f2:Qf2 f1f3:Qf3 f1f4:Qf4 f1f5:Qf5 f1f6:Qf6+ f1f7:Qf7 f1f8:Qf8# f1g1:Qg1 f1g2:Qg2 f1h1:Qh1+ f1h3:Qh3+ g6f5:Kf5 g6f6:Kf6 g6f7:Kf7 g6g5:Kg5 g6h5:Kh5 g6h6:Kh6
+play	f1f7	played	1	-	draw stalemate	true	false	1	7k/5Q2/6K1/8/8/8/8/8 b - - 1 1	false	1	f1f7 Qf7 q - normal	-
+play	h8g8	game-over	1	-	draw stalemate	true	false	1	7k/5Q2/6K1/8/8/8/8/8 b - - 1 1	false	1	f1f7 Qf7 q - normal	-
+
+game	insufficient-material
+fen	8/8/8/8/2k5/4p3/4K3/8 w - - 0 1	ok	0	-	ongoing	false	false	0	8/8/8/8/2k5/4p3/4K3/8 w - - 0 1	false	1	-	e2d1:Kd1 e2e1:Ke1 e2e3:Kxe3 e2f1:Kf1 e2f3:Kf3
+play	e2e3	played	1	-	draw insufficient-material	true	false	1	8/8/8/8/2k5/4K3/8/8 b - - 0 1	false	1	e2e3 Kxe3 k p normal	c4b3:Kb3 c4b4:Kb4 c4b5:Kb5 c4c3:Kc3 c4c5:Kc5 c4d5:Kd5
+play	c4c5	game-over	1	-	draw insufficient-material	true	false	1	8/8/8/8/2k5/4K3/8/8 b - - 0 1	false	1	e2e3 Kxe3 k p normal	c4b3:Kb3 c4b4:Kb4 c4b5:Kb5 c4c3:Kc3 c4c5:Kc5 c4d5:Kd5
+
+game	a-lone-knight-cannot-mate
+fen	8/8/8/8/2k5/4p3/4K1N1/8 w - - 0 1	ok	0	-	ongoing	false	false	0	8/8/8/8/2k5/4p3/4K1N1/8 w - - 0 1	false	1	-	e2d1:Kd1 e2e1:Ke1 e2e3:Kxe3 e2f1:Kf1 e2f3:Kf3 g2e1:Ne1 g2e3:Nxe3+ g2f4:Nf4 g2h4:Nh4
+play	g2e3	played	1	-	draw insufficient-material	true	false	1	8/8/8/8/2k5/4N3/4K3/8 b - - 0 1	true	1	g2e3 Nxe3+ n p normal	c4b3:Kb3 c4b4:Kb4 c4b5:Kb5 c4c3:Kc3 c4c5:Kc5 c4d4:Kd4
+
+game	bishops-on-squares-of-one-color-cannot-mate
+fen	8/8/4kb2/8/8/4K1B1/4p3/8 w - - 0 1	ok	0	-	ongoing	false	false	0	8/8/4kb2/8/8/4K1B1/4p3/8 w - - 0 1	false	1	-	e3d2:Kd2 e3d3:Kd3 e3e2:Kxe2 e3e4:Ke4 e3f2:Kf2 e3f3:Kf3 e3f4:Kf4 g3b8:Bb8 g3c7:Bc7 g3d6:Bd6 g3e1:Be1 g3e5:Be5 g3f2:Bf2 g3f4:Bf4 g3h2:Bh2 g3h4:Bh4
+play	e3e2	played	1	-	draw insufficient-material	true	false	1	8/8/4kb2/8/8/6B1/4K3/8 b - - 0 1	false	1	e3e2 Kxe2 k p normal	e6d5:Kd5 e6d7:Kd7 e6e7:Ke7 e6f5:Kf5 e6f7:Kf7 f6a1:Ba1 f6b2:Bb2 f6c3:Bc3 f6d4:Bd4 f6d8:Bd8 f6e5:Be5 f6e7:Be7 f6g5:Bg5 f6g7:Bg7 f6h4:Bh4 f6h8:Bh8
+
+game	bishops-on-squares-of-both-colors-can-mate
+fen	8/8/4kb2/8/8/4KB2/4p3/8 w - - 0 1	ok	0	-	ongoing	false	false	0	8/8/4kb2/8/8/4KB2/4p3/8 w - - 0 1	false	1	-	e3d2:Kd2 e3d3:Kd3 e3e2:Kxe2 e3e4:Ke4 e3f2:Kf2 e3f4:Kf4 f3a8:Ba8 f3b7:Bb7 f3c6:Bc6 f3d5:Bd5+ f3e2:Bxe2 f3e4:Be4 f3g2:Bg2 f3g4:Bg4+ f3h1:Bh1 f3h5:Bh5
+play	e3e2	played	1	-	ongoing	true	false	1	8/8/4kb2/8/8/5B2/4K3/8 b - - 0 1	false	1	e3e2 Kxe2 k p normal	e6d6:Kd6 e6d7:Kd7 e6e5:Ke5 e6e7:Ke7 e6f5:Kf5 e6f7:Kf7 f6a1:Ba1 f6b2:Bb2 f6c3:Bc3 f6d4:Bd4 f6d8:Bd8 f6e5:Be5 f6e7:Be7 f6g5:Bg5 f6g7:Bg7 f6h4:Bh4 f6h8:Bh8
+
+game	fivefold-repetition
+start	518	ok	0	518	ongoing	false	false	0	rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w HAha - 0 1	false	1	-	a2a3:a3 a2a4:a4 b1a3:Na3 b1c3:Nc3 b2b3:b3 b2b4:b4 c2c3:c3 c2c4:c4 d2d3:d3 d2d4:d4 e2e3:e3 e2e4:e4 f2f3:f3 f2f4:f4 g1f3:Nf3 g1h3:Nh3 g2g3:g3 g2g4:g4 h2h3:h3 h2h4:h4
+play	g1f3	played	1	518	ongoing	true	false	1	rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b HAha - 1 1	false	1	g1f3 Nf3 n - normal	a7a5:a5 a7a6:a6 b7b5:b5 b7b6:b6 b8a6:Na6 b8c6:Nc6 c7c5:c5 c7c6:c6 d7d5:d5 d7d6:d6 e7e5:e5 e7e6:e6 f7f5:f5 f7f6:f6 g7g5:g5 g7g6:g6 g8f6:Nf6 g8h6:Nh6 h7h5:h5 h7h6:h6
+play	g8f6	played	2	518	ongoing	true	false	2	rnbqkb1r/pppppppp/5n2/8/8/5N2/PPPPPPPP/RNBQKB1R w HAha - 2 2	false	1	g8f6 Nf6 n - normal	a2a3:a3 a2a4:a4 b1a3:Na3 b1c3:Nc3 b2b3:b3 b2b4:b4 c2c3:c3 c2c4:c4 d2d3:d3 d2d4:d4 e2e3:e3 e2e4:e4 f3d4:Nd4 f3e5:Ne5 f3g1:Ng1 f3g5:Ng5 f3h4:Nh4 g2g3:g3 g2g4:g4 h1g1:Rg1 h2h3:h3 h2h4:h4
+play	f3g1	played	3	518	ongoing	true	false	3	rnbqkb1r/pppppppp/5n2/8/8/8/PPPPPPPP/RNBQKBNR b HAha - 3 2	false	1	f3g1 Ng1 n - normal	a7a5:a5 a7a6:a6 b7b5:b5 b7b6:b6 b8a6:Na6 b8c6:Nc6 c7c5:c5 c7c6:c6 d7d5:d5 d7d6:d6 e7e5:e5 e7e6:e6 f6d5:Nd5 f6e4:Ne4 f6g4:Ng4 f6g8:Ng8 f6h5:Nh5 g7g5:g5 g7g6:g6 h7h5:h5 h7h6:h6 h8g8:Rg8
+play	f6g8	played	4	518	ongoing	true	false	4	rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w HAha - 4 3	false	2	f6g8 Ng8 n - normal	a2a3:a3 a2a4:a4 b1a3:Na3 b1c3:Nc3 b2b3:b3 b2b4:b4 c2c3:c3 c2c4:c4 d2d3:d3 d2d4:d4 e2e3:e3 e2e4:e4 f2f3:f3 f2f4:f4 g1f3:Nf3 g1h3:Nh3 g2g3:g3 g2g4:g4 h2h3:h3 h2h4:h4
+play	g1f3	played	5	518	ongoing	true	false	5	rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b HAha - 5 3	false	2	g1f3 Nf3 n - normal	a7a5:a5 a7a6:a6 b7b5:b5 b7b6:b6 b8a6:Na6 b8c6:Nc6 c7c5:c5 c7c6:c6 d7d5:d5 d7d6:d6 e7e5:e5 e7e6:e6 f7f5:f5 f7f6:f6 g7g5:g5 g7g6:g6 g8f6:Nf6 g8h6:Nh6 h7h5:h5 h7h6:h6
+play	g8f6	played	6	518	ongoing	true	false	6	rnbqkb1r/pppppppp/5n2/8/8/5N2/PPPPPPPP/RNBQKB1R w HAha - 6 4	false	2	g8f6 Nf6 n - normal	a2a3:a3 a2a4:a4 b1a3:Na3 b1c3:Nc3 b2b3:b3 b2b4:b4 c2c3:c3 c2c4:c4 d2d3:d3 d2d4:d4 e2e3:e3 e2e4:e4 f3d4:Nd4 f3e5:Ne5 f3g1:Ng1 f3g5:Ng5 f3h4:Nh4 g2g3:g3 g2g4:g4 h1g1:Rg1 h2h3:h3 h2h4:h4
+play	f3g1	played	7	518	ongoing	true	false	7	rnbqkb1r/pppppppp/5n2/8/8/8/PPPPPPPP/RNBQKBNR b HAha - 7 4	false	2	f3g1 Ng1 n - normal	a7a5:a5 a7a6:a6 b7b5:b5 b7b6:b6 b8a6:Na6 b8c6:Nc6 c7c5:c5 c7c6:c6 d7d5:d5 d7d6:d6 e7e5:e5 e7e6:e6 f6d5:Nd5 f6e4:Ne4 f6g4:Ng4 f6g8:Ng8 f6h5:Nh5 g7g5:g5 g7g6:g6 h7h5:h5 h7h6:h6 h8g8:Rg8
+play	f6g8	played	8	518	ongoing	true	false	8	rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w HAha - 8 5	false	3	f6g8 Ng8 n - normal	a2a3:a3 a2a4:a4 b1a3:Na3 b1c3:Nc3 b2b3:b3 b2b4:b4 c2c3:c3 c2c4:c4 d2d3:d3 d2d4:d4 e2e3:e3 e2e4:e4 f2f3:f3 f2f4:f4 g1f3:Nf3 g1h3:Nh3 g2g3:g3 g2g4:g4 h2h3:h3 h2h4:h4
+play	g1f3	played	9	518	ongoing	true	false	9	rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b HAha - 9 5	false	3	g1f3 Nf3 n - normal	a7a5:a5 a7a6:a6 b7b5:b5 b7b6:b6 b8a6:Na6 b8c6:Nc6 c7c5:c5 c7c6:c6 d7d5:d5 d7d6:d6 e7e5:e5 e7e6:e6 f7f5:f5 f7f6:f6 g7g5:g5 g7g6:g6 g8f6:Nf6 g8h6:Nh6 h7h5:h5 h7h6:h6
+play	g8f6	played	10	518	ongoing	true	false	10	rnbqkb1r/pppppppp/5n2/8/8/5N2/PPPPPPPP/RNBQKB1R w HAha - 10 6	false	3	g8f6 Nf6 n - normal	a2a3:a3 a2a4:a4 b1a3:Na3 b1c3:Nc3 b2b3:b3 b2b4:b4 c2c3:c3 c2c4:c4 d2d3:d3 d2d4:d4 e2e3:e3 e2e4:e4 f3d4:Nd4 f3e5:Ne5 f3g1:Ng1 f3g5:Ng5 f3h4:Nh4 g2g3:g3 g2g4:g4 h1g1:Rg1 h2h3:h3 h2h4:h4
+play	f3g1	played	11	518	ongoing	true	false	11	rnbqkb1r/pppppppp/5n2/8/8/8/PPPPPPPP/RNBQKBNR b HAha - 11 6	false	3	f3g1 Ng1 n - normal	a7a5:a5 a7a6:a6 b7b5:b5 b7b6:b6 b8a6:Na6 b8c6:Nc6 c7c5:c5 c7c6:c6 d7d5:d5 d7d6:d6 e7e5:e5 e7e6:e6 f6d5:Nd5 f6e4:Ne4 f6g4:Ng4 f6g8:Ng8 f6h5:Nh5 g7g5:g5 g7g6:g6 h7h5:h5 h7h6:h6 h8g8:Rg8
+play	f6g8	played	12	518	ongoing	true	false	12	rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w HAha - 12 7	false	4	f6g8 Ng8 n - normal	a2a3:a3 a2a4:a4 b1a3:Na3 b1c3:Nc3 b2b3:b3 b2b4:b4 c2c3:c3 c2c4:c4 d2d3:d3 d2d4:d4 e2e3:e3 e2e4:e4 f2f3:f3 f2f4:f4 g1f3:Nf3 g1h3:Nh3 g2g3:g3 g2g4:g4 h2h3:h3 h2h4:h4
+play	g1f3	played	13	518	ongoing	true	false	13	rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b HAha - 13 7	false	4	g1f3 Nf3 n - normal	a7a5:a5 a7a6:a6 b7b5:b5 b7b6:b6 b8a6:Na6 b8c6:Nc6 c7c5:c5 c7c6:c6 d7d5:d5 d7d6:d6 e7e5:e5 e7e6:e6 f7f5:f5 f7f6:f6 g7g5:g5 g7g6:g6 g8f6:Nf6 g8h6:Nh6 h7h5:h5 h7h6:h6
+play	g8f6	played	14	518	ongoing	true	false	14	rnbqkb1r/pppppppp/5n2/8/8/5N2/PPPPPPPP/RNBQKB1R w HAha - 14 8	false	4	g8f6 Nf6 n - normal	a2a3:a3 a2a4:a4 b1a3:Na3 b1c3:Nc3 b2b3:b3 b2b4:b4 c2c3:c3 c2c4:c4 d2d3:d3 d2d4:d4 e2e3:e3 e2e4:e4 f3d4:Nd4 f3e5:Ne5 f3g1:Ng1 f3g5:Ng5 f3h4:Nh4 g2g3:g3 g2g4:g4 h1g1:Rg1 h2h3:h3 h2h4:h4
+play	f3g1	played	15	518	ongoing	true	false	15	rnbqkb1r/pppppppp/5n2/8/8/8/PPPPPPPP/RNBQKBNR b HAha - 15 8	false	4	f3g1 Ng1 n - normal	a7a5:a5 a7a6:a6 b7b5:b5 b7b6:b6 b8a6:Na6 b8c6:Nc6 c7c5:c5 c7c6:c6 d7d5:d5 d7d6:d6 e7e5:e5 e7e6:e6 f6d5:Nd5 f6e4:Ne4 f6g4:Ng4 f6g8:Ng8 f6h5:Nh5 g7g5:g5 g7g6:g6 h7h5:h5 h7h6:h6 h8g8:Rg8
+play	f6g8	played	16	518	draw fivefold-repetition	true	false	16	rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w HAha - 16 9	false	5	f6g8 Ng8 n - normal	a2a3:a3 a2a4:a4 b1a3:Na3 b1c3:Nc3 b2b3:b3 b2b4:b4 c2c3:c3 c2c4:c4 d2d3:d3 d2d4:d4 e2e3:e3 e2e4:e4 f2f3:f3 f2f4:f4 g1f3:Nf3 g1h3:Nh3 g2g3:g3 g2g4:g4 h2h3:h3 h2h4:h4
+play	e2e4	game-over	16	518	draw fivefold-repetition	true	false	16	rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w HAha - 16 9	false	5	f6g8 Ng8 n - normal	a2a3:a3 a2a4:a4 b1a3:Na3 b1c3:Nc3 b2b3:b3 b2b4:b4 c2c3:c3 c2c4:c4 d2d3:d3 d2d4:d4 e2e3:e3 e2e4:e4 f2f3:f3 f2f4:f4 g1f3:Nf3 g1h3:Nh3 g2g3:g3 g2g4:g4 h2h3:h3 h2h4:h4
+undo	-	done	17	518	ongoing	true	true	15	rnbqkb1r/pppppppp/5n2/8/8/8/PPPPPPPP/RNBQKBNR b HAha - 15 8	false	4	f3g1 Ng1 n - normal	a7a5:a5 a7a6:a6 b7b5:b5 b7b6:b6 b8a6:Na6 b8c6:Nc6 c7c5:c5 c7c6:c6 d7d5:d5 d7d6:d6 e7e5:e5 e7e6:e6 f6d5:Nd5 f6e4:Ne4 f6g4:Ng4 f6g8:Ng8 f6h5:Nh5 g7g5:g5 g7g6:g6 h7h5:h5 h7h6:h6 h8g8:Rg8
+redo	-	done	18	518	draw fivefold-repetition	true	false	16	rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w HAha - 16 9	false	5	f6g8 Ng8 n - normal	a2a3:a3 a2a4:a4 b1a3:Na3 b1c3:Nc3 b2b3:b3 b2b4:b4 c2c3:c3 c2c4:c4 d2d3:d3 d2d4:d4 e2e3:e3 e2e4:e4 f2f3:f3 f2f4:f4 g1f3:Nf3 g1h3:Nh3 g2g3:g3 g2g4:g4 h2h3:h3 h2h4:h4
+
+game	a-position-with-other-rights-is-another-position
+fen	rn2k2r/8/8/8/8/8/8/RN2K2R w KQkq - 0 1	ok	0	-	ongoing	false	false	0	rn2k2r/8/8/8/8/8/8/RN2K2R w HAha - 0 1	false	1	-	a1a2:Ra2 a1a3:Ra3 a1a4:Ra4 a1a5:Ra5 a1a6:Ra6 a1a7:Ra7 a1a8:Rxa8 b1a3:Na3 b1c3:Nc3 b1d2:Nd2 e1d1:Kd1 e1d2:Kd2 e1e2:Ke2 e1f1:Kf1 e1f2:Kf2 e1h1:O-O h1f1:Rf1 h1g1:Rg1 h1h2:Rh2 h1h3:Rh3 h1h4:Rh4 h1h5:Rh5 h1h6:Rh6 h1h7:Rh7 h1h8:Rxh8+
+play	h1g1	played	1	-	ongoing	true	false	1	rn2k2r/8/8/8/8/8/8/RN2K1R1 b Aha - 1 1	false	1	h1g1 Rg1 r - normal	a8a1:Rxa1 a8a2:Ra2 a8a3:Ra3 a8a4:Ra4 a8a5:Ra5 a8a6:Ra6 a8a7:Ra7 b8a6:Na6 b8c6:Nc6 b8d7:Nd7 e8d7:Kd7 e8d8:Kd8 e8e7:Ke7 e8f7:Kf7 e8f8:Kf8 h8f8:Rf8 h8g8:Rg8 h8h1:Rh1 h8h2:Rh2 h8h3:Rh3 h8h4:Rh4 h8h5:Rh5 h8h6:Rh6 h8h7:Rh7
+play	h8g8	played	2	-	ongoing	true	false	2	rn2k1r1/8/8/8/8/8/8/RN2K1R1 w Aa - 2 2	false	1	h8g8 Rg8 r - normal	a1a2:Ra2 a1a3:Ra3 a1a4:Ra4 a1a5:Ra5 a1a6:Ra6 a1a7:Ra7 a1a8:Rxa8 b1a3:Na3 b1c3:Nc3 b1d2:Nd2 e1d1:Kd1 e1d2:Kd2 e1e2:Ke2 e1f1:Kf1 e1f2:Kf2 g1f1:Rf1 g1g2:Rg2 g1g3:Rg3 g1g4:Rg4 g1g5:Rg5 g1g6:Rg6 g1g7:Rg7 g1g8:Rxg8+ g1h1:Rh1
+play	g1h1	played	3	-	ongoing	true	false	3	rn2k1r1/8/8/8/8/8/8/RN2K2R b Aa - 3 2	false	1	g1h1 Rh1 r - normal	a8a1:Rxa1 a8a2:Ra2 a8a3:Ra3 a8a4:Ra4 a8a5:Ra5 a8a6:Ra6 a8a7:Ra7 b8a6:Na6 b8c6:Nc6 b8d7:Nd7 e8d7:Kd7 e8d8:Kd8 e8e7:Ke7 e8f7:Kf7 e8f8:Kf8 g8f8:Rf8 g8g1:Rg1+ g8g2:Rg2 g8g3:Rg3 g8g4:Rg4 g8g5:Rg5 g8g6:Rg6 g8g7:Rg7 g8h8:Rh8
+play	g8h8	played	4	-	ongoing	true	false	4	rn2k2r/8/8/8/8/8/8/RN2K2R w Aa - 4 3	false	1	g8h8 Rh8 r - normal	a1a2:Ra2 a1a3:Ra3 a1a4:Ra4 a1a5:Ra5 a1a6:Ra6 a1a7:Ra7 a1a8:Rxa8 b1a3:Na3 b1c3:Nc3 b1d2:Nd2 e1d1:Kd1 e1d2:Kd2 e1e2:Ke2 e1f1:Kf1 e1f2:Kf2 h1f1:Rf1 h1g1:Rg1 h1h2:Rh2 h1h3:Rh3 h1h4:Rh4 h1h5:Rh5 h1h6:Rh6 h1h7:Rh7 h1h8:Rxh8+
+play	b1c3	played	5	-	ongoing	true	false	5	rn2k2r/8/8/8/8/2N5/8/R3K2R b Aa - 5 3	false	1	b1c3 Nc3 n - normal	a8a1:Rxa1+ a8a2:Ra2 a8a3:Ra3 a8a4:Ra4 a8a5:Ra5 a8a6:Ra6 a8a7:Ra7 b8a6:Na6 b8c6:Nc6 b8d7:Nd7 e8d7:Kd7 e8d8:Kd8 e8e7:Ke7 e8f7:Kf7 e8f8:Kf8 h8f8:Rf8 h8g8:Rg8 h8h1:Rxh1+ h8h2:Rh2 h8h3:Rh3 h8h4:Rh4 h8h5:Rh5 h8h6:Rh6 h8h7:Rh7
+play	b8c6	played	6	-	ongoing	true	false	6	r3k2r/8/2n5/8/8/2N5/8/R3K2R w Aa - 6 4	false	1	b8c6 Nc6 n - normal	a1a2:Ra2 a1a3:Ra3 a1a4:Ra4 a1a5:Ra5 a1a6:Ra6 a1a7:Ra7 a1a8:Rxa8+ a1b1:Rb1 a1c1:Rc1 a1d1:Rd1 c3a2:Na2 c3a4:Na4 c3b1:Nb1 c3b5:Nb5 c3d1:Nd1 c3d5:Nd5 c3e2:Ne2 c3e4:Ne4 e1a1:O-O-O e1d1:Kd1 e1d2:Kd2 e1e2:Ke2 e1f1:Kf1 e1f2:Kf2 h1f1:Rf1 h1g1:Rg1 h1h2:Rh2 h1h3:Rh3 h1h4:Rh4 h1h5:Rh5 h1h6:Rh6 h1h7:Rh7 h1h8:Rxh8+
+play	c3b1	played	7	-	ongoing	true	false	7	r3k2r/8/2n5/8/8/8/8/RN2K2R b Aa - 7 4	false	1	c3b1 Nb1 n - normal	a8a1:Rxa1 a8a2:Ra2 a8a3:Ra3 a8a4:Ra4 a8a5:Ra5 a8a6:Ra6 a8a7:Ra7 a8b8:Rb8 a8c8:Rc8 a8d8:Rd8 c6a5:Na5 c6a7:Na7 c6b4:Nb4 c6b8:Nb8 c6d4:Nd4 c6d8:Nd8 c6e5:Ne5 c6e7:Ne7 e8a8:O-O-O e8d7:Kd7 e8d8:Kd8 e8e7:Ke7 e8f7:Kf7 e8f8:Kf8 h8f8:Rf8 h8g8:Rg8 h8h1:Rxh1+ h8h2:Rh2 h8h3:Rh3 h8h4:Rh4 h8h5:Rh5 h8h6:Rh6 h8h7:Rh7
+play	c6b8	played	8	-	ongoing	true	false	8	rn2k2r/8/8/8/8/8/8/RN2K2R w Aa - 8 5	false	2	c6b8 Nb8 n - normal	a1a2:Ra2 a1a3:Ra3 a1a4:Ra4 a1a5:Ra5 a1a6:Ra6 a1a7:Ra7 a1a8:Rxa8 b1a3:Na3 b1c3:Nc3 b1d2:Nd2 e1d1:Kd1 e1d2:Kd2 e1e2:Ke2 e1f1:Kf1 e1f2:Kf2 h1f1:Rf1 h1g1:Rg1 h1h2:Rh2 h1h3:Rh3 h1h4:Rh4 h1h5:Rh5 h1h6:Rh6 h1h7:Rh7 h1h8:Rxh8+
+play	b1c3	played	9	-	ongoing	true	false	9	rn2k2r/8/8/8/8/2N5/8/R3K2R b Aa - 9 5	false	2	b1c3 Nc3 n - normal	a8a1:Rxa1+ a8a2:Ra2 a8a3:Ra3 a8a4:Ra4 a8a5:Ra5 a8a6:Ra6 a8a7:Ra7 b8a6:Na6 b8c6:Nc6 b8d7:Nd7 e8d7:Kd7 e8d8:Kd8 e8e7:Ke7 e8f7:Kf7 e8f8:Kf8 h8f8:Rf8 h8g8:Rg8 h8h1:Rxh1+ h8h2:Rh2 h8h3:Rh3 h8h4:Rh4 h8h5:Rh5 h8h6:Rh6 h8h7:Rh7
+play	b8c6	played	10	-	ongoing	true	false	10	r3k2r/8/2n5/8/8/2N5/8/R3K2R w Aa - 10 6	false	2	b8c6 Nc6 n - normal	a1a2:Ra2 a1a3:Ra3 a1a4:Ra4 a1a5:Ra5 a1a6:Ra6 a1a7:Ra7 a1a8:Rxa8+ a1b1:Rb1 a1c1:Rc1 a1d1:Rd1 c3a2:Na2 c3a4:Na4 c3b1:Nb1 c3b5:Nb5 c3d1:Nd1 c3d5:Nd5 c3e2:Ne2 c3e4:Ne4 e1a1:O-O-O e1d1:Kd1 e1d2:Kd2 e1e2:Ke2 e1f1:Kf1 e1f2:Kf2 h1f1:Rf1 h1g1:Rg1 h1h2:Rh2 h1h3:Rh3 h1h4:Rh4 h1h5:Rh5 h1h6:Rh6 h1h7:Rh7 h1h8:Rxh8+
+play	c3b1	played	11	-	ongoing	true	false	11	r3k2r/8/2n5/8/8/8/8/RN2K2R b Aa - 11 6	false	2	c3b1 Nb1 n - normal	a8a1:Rxa1 a8a2:Ra2 a8a3:Ra3 a8a4:Ra4 a8a5:Ra5 a8a6:Ra6 a8a7:Ra7 a8b8:Rb8 a8c8:Rc8 a8d8:Rd8 c6a5:Na5 c6a7:Na7 c6b4:Nb4 c6b8:Nb8 c6d4:Nd4 c6d8:Nd8 c6e5:Ne5 c6e7:Ne7 e8a8:O-O-O e8d7:Kd7 e8d8:Kd8 e8e7:Ke7 e8f7:Kf7 e8f8:Kf8 h8f8:Rf8 h8g8:Rg8 h8h1:Rxh1+ h8h2:Rh2 h8h3:Rh3 h8h4:Rh4 h8h5:Rh5 h8h6:Rh6 h8h7:Rh7
+play	c6b8	played	12	-	ongoing	true	false	12	rn2k2r/8/8/8/8/8/8/RN2K2R w Aa - 12 7	false	3	c6b8 Nb8 n - normal	a1a2:Ra2 a1a3:Ra3 a1a4:Ra4 a1a5:Ra5 a1a6:Ra6 a1a7:Ra7 a1a8:Rxa8 b1a3:Na3 b1c3:Nc3 b1d2:Nd2 e1d1:Kd1 e1d2:Kd2 e1e2:Ke2 e1f1:Kf1 e1f2:Kf2 h1f1:Rf1 h1g1:Rg1 h1h2:Rh2 h1h3:Rh3 h1h4:Rh4 h1h5:Rh5 h1h6:Rh6 h1h7:Rh7 h1h8:Rxh8+
+
+game	seventy-five-moves
+fen	4k3/8/8/8/8/8/8/R3K3 w - - 148 100	ok	0	-	ongoing	false	false	0	4k3/8/8/8/8/8/8/R3K3 w - - 148 100	false	1	-	a1a2:Ra2 a1a3:Ra3 a1a4:Ra4 a1a5:Ra5 a1a6:Ra6 a1a7:Ra7 a1a8:Ra8+ a1b1:Rb1 a1c1:Rc1 a1d1:Rd1 e1d1:Kd1 e1d2:Kd2 e1e2:Ke2 e1f1:Kf1 e1f2:Kf2
+play	a1a2	played	1	-	ongoing	true	false	1	4k3/8/8/8/8/8/R7/4K3 b - - 149 100	false	1	a1a2 Ra2 r - normal	e8d7:Kd7 e8d8:Kd8 e8e7:Ke7 e8f7:Kf7 e8f8:Kf8
+play	e8d8	played	2	-	draw seventy-five-moves	true	false	2	3k4/8/8/8/8/8/R7/4K3 w - - 150 101	false	1	e8d8 Kd8 k - normal	a2a1:Ra1 a2a3:Ra3 a2a4:Ra4 a2a5:Ra5 a2a6:Ra6 a2a7:Ra7 a2a8:Ra8+ a2b2:Rb2 a2c2:Rc2 a2d2:Rd2+ a2e2:Re2 a2f2:Rf2 a2g2:Rg2 a2h2:Rh2 e1d1:Kd1 e1d2:Kd2 e1e2:Ke2 e1f1:Kf1 e1f2:Kf2
+play	a2a3	game-over	2	-	draw seventy-five-moves	true	false	2	3k4/8/8/8/8/8/R7/4K3 w - - 150 101	false	1	e8d8 Kd8 k - normal	a2a1:Ra1 a2a3:Ra3 a2a4:Ra4 a2a5:Ra5 a2a6:Ra6 a2a7:Ra7 a2a8:Ra8+ a2b2:Rb2 a2c2:Rc2 a2d2:Rd2+ a2e2:Re2 a2f2:Rf2 a2g2:Rg2 a2h2:Rh2 e1d1:Kd1 e1d2:Kd2 e1e2:Ke2 e1f1:Kf1 e1f2:Kf2
+
+game	a-mate-on-the-move-that-fills-the-count
+fen	6k1/5ppp/8/8/8/8/8/R3K3 w - - 149 100	ok	0	-	ongoing	false	false	0	6k1/5ppp/8/8/8/8/8/R3K3 w - - 149 100	false	1	-	a1a2:Ra2 a1a3:Ra3 a1a4:Ra4 a1a5:Ra5 a1a6:Ra6 a1a7:Ra7 a1a8:Ra8# a1b1:Rb1 a1c1:Rc1 a1d1:Rd1 e1d1:Kd1 e1d2:Kd2 e1e2:Ke2 e1f1:Kf1 e1f2:Kf2
+play	a1a8	played	1	-	checkmate white	true	false	1	R5k1/5ppp/8/8/8/8/8/4K3 b - - 150 100	true	1	a1a8 Ra8# r - normal	-
+
+game	promotion
+fen	1r2k3/P7/8/8/8/8/8/4K3 w - - 0 1	ok	0	-	ongoing	false	false	0	1r2k3/P7/8/8/8/8/8/4K3 w - - 0 1	false	1	-	a7a8b:a8=B a7a8n:a8=N a7a8q:a8=Q a7a8r:a8=R a7b8b:axb8=B a7b8n:axb8=N a7b8q:axb8=Q+ a7b8r:axb8=R+ e1d1:Kd1 e1d2:Kd2 e1e2:Ke2 e1f1:Kf1 e1f2:Kf2
+play	a7a8	illegal	0	-	ongoing	false	false	0	1r2k3/P7/8/8/8/8/8/4K3 w - - 0 1	false	1	-	a7a8b:a8=B a7a8n:a8=N a7a8q:a8=Q a7a8r:a8=R a7b8b:axb8=B a7b8n:axb8=N a7b8q:axb8=Q+ a7b8r:axb8=R+ e1d1:Kd1 e1d2:Kd2 e1e2:Ke2 e1f1:Kf1 e1f2:Kf2
+play	a7a8k	malformed	0	-	ongoing	false	false	0	1r2k3/P7/8/8/8/8/8/4K3 w - - 0 1	false	1	-	a7a8b:a8=B a7a8n:a8=N a7a8q:a8=Q a7a8r:a8=R a7b8b:axb8=B a7b8n:axb8=N a7b8q:axb8=Q+ a7b8r:axb8=R+ e1d1:Kd1 e1d2:Kd2 e1e2:Ke2 e1f1:Kf1 e1f2:Kf2
+play	a7b8q	played	1	-	ongoing	true	false	1	1Q2k3/8/8/8/8/8/8/4K3 b - - 0 1	true	1	a7b8q axb8=Q+ p r normal	e8d7:Kd7 e8e7:Ke7 e8f7:Kf7
+undo	-	done	2	-	ongoing	false	true	0	1r2k3/P7/8/8/8/8/8/4K3 w - - 0 1	false	1	-	a7a8b:a8=B a7a8n:a8=N a7a8q:a8=Q a7a8r:a8=R a7b8b:axb8=B a7b8n:axb8=N a7b8q:axb8=Q+ a7b8r:axb8=R+ e1d1:Kd1 e1d2:Kd2 e1e2:Ke2 e1f1:Kf1 e1f2:Kf2
+play	a7a8n	played	3	-	ongoing	true	false	1	Nr2k3/8/8/8/8/8/8/4K3 b - - 0 1	false	1	a7a8n a8=N p - normal	b8a8:Rxa8 b8b1:Rb1+ b8b2:Rb2 b8b3:Rb3 b8b4:Rb4 b8b5:Rb5 b8b6:Rb6 b8b7:Rb7 b8c8:Rc8 b8d8:Rd8 e8d7:Kd7 e8d8:Kd8 e8e7:Ke7 e8f7:Kf7 e8f8:Kf8
+
+game	en-passant
+fen	4k3/8/8/8/3p4/8/4P3/4K3 w - - 0 1	ok	0	-	ongoing	false	false	0	4k3/8/8/8/3p4/8/4P3/4K3 w - - 0 1	false	1	-	e1d1:Kd1 e1d2:Kd2 e1f1:Kf1 e1f2:Kf2 e2e3:e3 e2e4:e4
+play	e2e4	played	1	-	ongoing	true	false	1	4k3/8/8/8/3pP3/8/8/4K3 b - e3 0 1	false	1	e2e4 e4 p - normal	d4d3:d3 d4e3:dxe3 e8d7:Kd7 e8d8:Kd8 e8e7:Ke7 e8f7:Kf7 e8f8:Kf8
+play	d4e3	played	2	-	ongoing	true	false	2	4k3/8/8/8/8/4p3/8/4K3 w - - 0 2	false	1	d4e3 dxe3 p p en-passant e4	e1d1:Kd1 e1e2:Ke2 e1f1:Kf1
+undo	-	done	3	-	ongoing	true	true	1	4k3/8/8/8/3pP3/8/8/4K3 b - e3 0 1	false	1	e2e4 e4 p - normal	d4d3:d3 d4e3:dxe3 e8d7:Kd7 e8d8:Kd8 e8e7:Ke7 e8f7:Kf7 e8f8:Kf8
+redo	-	done	4	-	ongoing	true	false	2	4k3/8/8/8/8/4p3/8/4K3 w - - 0 2	false	1	d4e3 dxe3 p p en-passant e4	e1d1:Kd1 e1e2:Ke2 e1f1:Kf1
+
+game	no-en-passant-by-a-pinned-pawn
+fen	8/8/8/8/k2p3R/8/4P3/4K3 w - - 0 1	ok	0	-	ongoing	false	false	0	8/8/8/8/k2p3R/8/4P3/4K3 w - - 0 1	false	1	-	e1d1:Kd1 e1d2:Kd2 e1f1:Kf1 e1f2:Kf2 e2e3:e3 e2e4:e4 h4d4:Rxd4+ h4e4:Re4 h4f4:Rf4 h4g4:Rg4 h4h1:Rh1 h4h2:Rh2 h4h3:Rh3 h4h5:Rh5 h4h6:Rh6 h4h7:Rh7 h4h8:Rh8
+play	e2e4	played	1	-	ongoing	true	false	1	8/8/8/8/k2pP2R/8/8/4K3 b - - 0 1	false	1	e2e4 e4 p - normal	a4a3:Ka3 a4a5:Ka5 a4b3:Kb3 a4b4:Kb4 a4b5:Kb5 d4d3:d3
+play	d4e3	illegal	1	-	ongoing	true	false	1	8/8/8/8/k2pP2R/8/8/4K3 b - - 0 1	false	1	e2e4 e4 p - normal	a4a3:Ka3 a4a5:Ka5 a4b3:Kb3 a4b4:Kb4 a4b5:Kb5 d4d3:d3
+play	d4d3	played	2	-	ongoing	true	false	2	8/8/8/8/k3P2R/3p4/8/4K3 w - - 0 2	false	1	d4d3 d3 p - normal	e1d1:Kd1 e1d2:Kd2 e1f1:Kf1 e1f2:Kf2 e4e5:e5+ h4f4:Rf4 h4g4:Rg4 h4h1:Rh1 h4h2:Rh2 h4h3:Rh3 h4h5:Rh5 h4h6:Rh6 h4h7:Rh7 h4h8:Rh8
+
+game	en-passant-mate
+fen	brkbn1rn/pppppp1p/7q/8/3PP1p1/6N1/PPP2PPP/BRKBNQR1 w GBgb - 2 4	ok	0	-	ongoing	false	false	0	brkbn1rn/pppppp1p/7q/8/3PP1p1/6N1/PPP2PPP/BRKBNQR1 w GBgb - 2 4	true	1	-	f2f4:f4
+play	f2f4	played	1	-	ongoing	true	false	1	brkbn1rn/pppppp1p/7q/8/3PPPp1/6N1/PPP3PP/BRKBNQR1 b GBgb f3 0 4	false	1	f2f4 f4 p - normal	a7a5:a5 a7a6:a6 b7b5:b5 b7b6:b6 c7c5:c5 c7c6:c6 d7d5:d5 d7d6:d6 e7e5:e5 e7e6:e6 e8d6:Nd6 e8f6:Nf6 e8g7:Ng7 f7f5:f5 f7f6:f6 g4f3:gxf3# g8f8:Rf8 g8g5:Rg5 g8g6:Rg6 g8g7:Rg7 h6a6:Qa6 h6b6:Qb6 h6c6:Qc6 h6d6:Qd6 h6e6:Qe6 h6f4:Qxf4+ h6f6:Qf6 h6f8:Qf8 h6g5:Qg5 h6g6:Qg6 h6g7:Qg7 h6h2:Qxh2 h6h3:Qh3 h6h4:Qh4 h6h5:Qh5 h8g6:Ng6
+play	g4f3	played	2	-	checkmate black	true	false	2	brkbn1rn/pppppp1p/7q/8/3PP3/5pN1/PPP3PP/BRKBNQR1 w GBgb - 0 5	true	1	g4f3 gxf3# p p en-passant f4	-
+
+game	refusals
+start	518	ok	0	518	ongoing	false	false	0	rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w HAha - 0 1	false	1	-	a2a3:a3 a2a4:a4 b1a3:Na3 b1c3:Nc3 b2b3:b3 b2b4:b4 c2c3:c3 c2c4:c4 d2d3:d3 d2d4:d4 e2e3:e3 e2e4:e4 f2f3:f3 f2f4:f4 g1f3:Nf3 g1h3:Nh3 g2g3:g3 g2g4:g4 h2h3:h3 h2h4:h4
+undo	-	nothing	0	518	ongoing	false	false	0	rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w HAha - 0 1	false	1	-	a2a3:a3 a2a4:a4 b1a3:Na3 b1c3:Nc3 b2b3:b3 b2b4:b4 c2c3:c3 c2c4:c4 d2d3:d3 d2d4:d4 e2e3:e3 e2e4:e4 f2f3:f3 f2f4:f4 g1f3:Nf3 g1h3:Nh3 g2g3:g3 g2g4:g4 h2h3:h3 h2h4:h4
+redo	-	nothing	0	518	ongoing	false	false	0	rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w HAha - 0 1	false	1	-	a2a3:a3 a2a4:a4 b1a3:Na3 b1c3:Nc3 b2b3:b3 b2b4:b4 c2c3:c3 c2c4:c4 d2d3:d3 d2d4:d4 e2e3:e3 e2e4:e4 f2f3:f3 f2f4:f4 g1f3:Nf3 g1h3:Nh3 g2g3:g3 g2g4:g4 h2h3:h3 h2h4:h4
+play	e2e5	illegal	0	518	ongoing	false	false	0	rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w HAha - 0 1	false	1	-	a2a3:a3 a2a4:a4 b1a3:Na3 b1c3:Nc3 b2b3:b3 b2b4:b4 c2c3:c3 c2c4:c4 d2d3:d3 d2d4:d4 e2e3:e3 e2e4:e4 f2f3:f3 f2f4:f4 g1f3:Nf3 g1h3:Nh3 g2g3:g3 g2g4:g4 h2h3:h3 h2h4:h4
+play	e2e9	malformed	0	518	ongoing	false	false	0	rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w HAha - 0 1	false	1	-	a2a3:a3 a2a4:a4 b1a3:Na3 b1c3:Nc3 b2b3:b3 b2b4:b4 c2c3:c3 c2c4:c4 d2d3:d3 d2d4:d4 e2e3:e3 e2e4:e4 f2f3:f3 f2f4:f4 g1f3:Nf3 g1h3:Nh3 g2g3:g3 g2g4:g4 h2h3:h3 h2h4:h4
+play	e2	malformed	0	518	ongoing	false	false	0	rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w HAha - 0 1	false	1	-	a2a3:a3 a2a4:a4 b1a3:Na3 b1c3:Nc3 b2b3:b3 b2b4:b4 c2c3:c3 c2c4:c4 d2d3:d3 d2d4:d4 e2e3:e3 e2e4:e4 f2f3:f3 f2f4:f4 g1f3:Nf3 g1h3:Nh3 g2g3:g3 g2g4:g4 h2h3:h3 h2h4:h4
+play	e2e4	played	1	518	ongoing	true	false	1	rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b HAha - 0 1	false	1	e2e4 e4 p - normal	a7a5:a5 a7a6:a6 b7b5:b5 b7b6:b6 b8a6:Na6 b8c6:Nc6 c7c5:c5 c7c6:c6 d7d5:d5 d7d6:d6 e7e5:e5 e7e6:e6 f7f5:f5 f7f6:f6 g7g5:g5 g7g6:g6 g8f6:Nf6 g8h6:Nh6 h7h5:h5 h7h6:h6
+inspect	0	seen	1	518	ongoing	true	false	0	rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w HAha - 0 1	false	1	-	a2a3:a3 a2a4:a4 b1a3:Na3 b1c3:Nc3 b2b3:b3 b2b4:b4 c2c3:c3 c2c4:c4 d2d3:d3 d2d4:d4 e2e3:e3 e2e4:e4 f2f3:f3 f2f4:f4 g1f3:Nf3 g1h3:Nh3 g2g3:g3 g2g4:g4 h2h3:h3 h2h4:h4
+inspect	1	seen	1	518	ongoing	true	false	1	rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b HAha - 0 1	false	1	e2e4 e4 p - normal	a7a5:a5 a7a6:a6 b7b5:b5 b7b6:b6 b8a6:Na6 b8c6:Nc6 c7c5:c5 c7c6:c6 d7d5:d5 d7d6:d6 e7e5:e5 e7e6:e6 f7f5:f5 f7f6:f6 g7g5:g5 g7g6:g6 g8f6:Nf6 g8h6:Nh6 h7h5:h5 h7h6:h6
+inspect	2	nothing	1	518	ongoing	true	false	1	rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b HAha - 0 1	false	1	e2e4 e4 p - normal	a7a5:a5 a7a6:a6 b7b5:b5 b7b6:b6 b8a6:Na6 b8c6:Nc6 c7c5:c5 c7c6:c6 d7d5:d5 d7d6:d6 e7e5:e5 e7e6:e6 f7f5:f5 f7f6:f6 g7g5:g5 g7g6:g6 g8f6:Nf6 g8h6:Nh6 h7h5:h5 h7h6:h6
+
+game	a-move-after-an-undo-drops-what-was-undone
+start	518	ok	0	518	ongoing	false	false	0	rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w HAha - 0 1	false	1	-	a2a3:a3 a2a4:a4 b1a3:Na3 b1c3:Nc3 b2b3:b3 b2b4:b4 c2c3:c3 c2c4:c4 d2d3:d3 d2d4:d4 e2e3:e3 e2e4:e4 f2f3:f3 f2f4:f4 g1f3:Nf3 g1h3:Nh3 g2g3:g3 g2g4:g4 h2h3:h3 h2h4:h4
+play	e2e4	played	1	518	ongoing	true	false	1	rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b HAha - 0 1	false	1	e2e4 e4 p - normal	a7a5:a5 a7a6:a6 b7b5:b5 b7b6:b6 b8a6:Na6 b8c6:Nc6 c7c5:c5 c7c6:c6 d7d5:d5 d7d6:d6 e7e5:e5 e7e6:e6 f7f5:f5 f7f6:f6 g7g5:g5 g7g6:g6 g8f6:Nf6 g8h6:Nh6 h7h5:h5 h7h6:h6
+play	e7e5	played	2	518	ongoing	true	false	2	rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w HAha - 0 2	false	1	e7e5 e5 p - normal	a2a3:a3 a2a4:a4 b1a3:Na3 b1c3:Nc3 b2b3:b3 b2b4:b4 c2c3:c3 c2c4:c4 d1e2:Qe2 d1f3:Qf3 d1g4:Qg4 d1h5:Qh5 d2d3:d3 d2d4:d4 e1e2:Ke2 f1a6:Ba6 f1b5:Bb5 f1c4:Bc4 f1d3:Bd3 f1e2:Be2 f2f3:f3 f2f4:f4 g1e2:Ne2 g1f3:Nf3 g1h3:Nh3 g2g3:g3 g2g4:g4 h2h3:h3 h2h4:h4
+play	g1f3	played	3	518	ongoing	true	false	3	rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b HAha - 1 2	false	1	g1f3 Nf3 n - normal	a7a5:a5 a7a6:a6 b7b5:b5 b7b6:b6 b8a6:Na6 b8c6:Nc6 c7c5:c5 c7c6:c6 d7d5:d5 d7d6:d6 d8e7:Qe7 d8f6:Qf6 d8g5:Qg5 d8h4:Qh4 e8e7:Ke7 f7f5:f5 f7f6:f6 f8a3:Ba3 f8b4:Bb4 f8c5:Bc5 f8d6:Bd6 f8e7:Be7 g7g5:g5 g7g6:g6 g8e7:Ne7 g8f6:Nf6 g8h6:Nh6 h7h5:h5 h7h6:h6
+undo	-	done	4	518	ongoing	true	true	2	rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w HAha - 0 2	false	1	e7e5 e5 p - normal	a2a3:a3 a2a4:a4 b1a3:Na3 b1c3:Nc3 b2b3:b3 b2b4:b4 c2c3:c3 c2c4:c4 d1e2:Qe2 d1f3:Qf3 d1g4:Qg4 d1h5:Qh5 d2d3:d3 d2d4:d4 e1e2:Ke2 f1a6:Ba6 f1b5:Bb5 f1c4:Bc4 f1d3:Bd3 f1e2:Be2 f2f3:f3 f2f4:f4 g1e2:Ne2 g1f3:Nf3 g1h3:Nh3 g2g3:g3 g2g4:g4 h2h3:h3 h2h4:h4
+undo	-	done	5	518	ongoing	true	true	1	rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b HAha - 0 1	false	1	e2e4 e4 p - normal	a7a5:a5 a7a6:a6 b7b5:b5 b7b6:b6 b8a6:Na6 b8c6:Nc6 c7c5:c5 c7c6:c6 d7d5:d5 d7d6:d6 e7e5:e5 e7e6:e6 f7f5:f5 f7f6:f6 g7g5:g5 g7g6:g6 g8f6:Nf6 g8h6:Nh6 h7h5:h5 h7h6:h6
+inspect	2	nothing	5	518	ongoing	true	true	1	rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b HAha - 0 1	false	1	e2e4 e4 p - normal	a7a5:a5 a7a6:a6 b7b5:b5 b7b6:b6 b8a6:Na6 b8c6:Nc6 c7c5:c5 c7c6:c6 d7d5:d5 d7d6:d6 e7e5:e5 e7e6:e6 f7f5:f5 f7f6:f6 g7g5:g5 g7g6:g6 g8f6:Nf6 g8h6:Nh6 h7h5:h5 h7h6:h6
+play	e7e6	played	6	518	ongoing	true	false	2	rnbqkbnr/pppp1ppp/4p3/8/4P3/8/PPPP1PPP/RNBQKBNR w HAha - 0 2	false	1	e7e6 e6 p - normal	a2a3:a3 a2a4:a4 b1a3:Na3 b1c3:Nc3 b2b3:b3 b2b4:b4 c2c3:c3 c2c4:c4 d1e2:Qe2 d1f3:Qf3 d1g4:Qg4 d1h5:Qh5 d2d3:d3 d2d4:d4 e1e2:Ke2 e4e5:e5 f1a6:Ba6 f1b5:Bb5 f1c4:Bc4 f1d3:Bd3 f1e2:Be2 f2f3:f3 f2f4:f4 g1e2:Ne2 g1f3:Nf3 g1h3:Nh3 g2g3:g3 g2g4:g4 h2h3:h3 h2h4:h4
+redo	-	nothing	6	518	ongoing	true	false	2	rnbqkbnr/pppp1ppp/4p3/8/4P3/8/PPPP1PPP/RNBQKBNR w HAha - 0 2	false	1	e7e6 e6 p - normal	a2a3:a3 a2a4:a4 b1a3:Na3 b1c3:Nc3 b2b3:b3 b2b4:b4 c2c3:c3 c2c4:c4 d1e2:Qe2 d1f3:Qf3 d1g4:Qg4 d1h5:Qh5 d2d3:d3 d2d4:d4 e1e2:Ke2 e4e5:e5 f1a6:Ba6 f1b5:Bb5 f1c4:Bc4 f1d3:Bd3 f1e2:Be2 f2f3:f3 f2f4:f4 g1e2:Ne2 g1f3:Nf3 g1h3:Nh3 g2g3:g3 g2g4:g4 h2h3:h3 h2h4:h4
+inspect	1	seen	6	518	ongoing	true	false	1	rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b HAha - 0 1	false	1	e2e4 e4 p - normal	a7a5:a5 a7a6:a6 b7b5:b5 b7b6:b6 b8a6:Na6 b8c6:Nc6 c7c5:c5 c7c6:c6 d7d5:d5 d7d6:d6 e7e5:e5 e7e6:e6 f7f5:f5 f7f6:f6 g7g5:g5 g7g6:g6 g8f6:Nf6 g8h6:Nh6 h7h5:h5 h7h6:h6
+
+game	both-sides-castle-with-the-rook-alone
+fen	rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w KQkq - 0 1	ok	0	425	ongoing	false	false	0	rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1	false	1	-	a2a3:a3 a2a4:a4 b1a3:Na3 b1c3:Nc3 b2b3:b3 b2b4:b4 c2c3:c3 c2c4:c4 d2d3:d3 d2d4:d4 e2e3:e3 e2e4:e4 f1e3:Ne3 f1g3:Ng3 f2f3:f3 f2f4:f4 g2g3:g3 g2g4:g4 h2h3:h3 h2h4:h4
+play	f1g3	played	1	425	ongoing	true	false	1	rnqbbnkr/pppppppp/8/8/8/6N1/PPPPPPPP/RNQBB1KR b HAha - 1 1	false	1	f1g3 Ng3 n - normal	a7a5:a5 a7a6:a6 b7b5:b5 b7b6:b6 b8a6:Na6 b8c6:Nc6 c7c5:c5 c7c6:c6 d7d5:d5 d7d6:d6 e7e5:e5 e7e6:e6 f7f5:f5 f7f6:f6 f8e6:Ne6 f8g6:Ng6 g7g5:g5 g7g6:g6 h7h5:h5 h7h6:h6
+play	f8g6	played	2	425	ongoing	true	false	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	false	1	f8g6 Ng6 n - normal	a2a3:a3 a2a4:a4 b1a3:Na3 b1c3:Nc3 b2b3:b3 b2b4:b4 c2c3:c3 c2c4:c4 d2d3:d3 d2d4:d4 e2e3:e3 e2e4:e4 f2f3:f3 f2f4:f4 g1f1:Kf1 g1h1:O-O g3e4:Ne4 g3f1:Nf1 g3f5:Nf5 g3h5:Nh5 h2h3:h3 h2h4:h4
+play	g1h1	played	3	425	ongoing	true	false	3	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBBRK1 b ha - 3 2	false	1	g1h1 O-O k - castle king g1 h1 f1	a7a5:a5 a7a6:a6 b7b5:b5 b7b6:b6 b8a6:Na6 b8c6:Nc6 c7c5:c5 c7c6:c6 d7d5:d5 d7d6:d6 e7e5:e5 e7e6:e6 f7f5:f5 f7f6:f6 g6e5:Ne5 g6f4:Nf4 g6f8:Nf8 g6h4:Nh4 g8f8:Kf8 g8h8:O-O h7h5:h5 h7h6:h6
+play	g8h8	played	4	425	ongoing	true	false	4	rnqbbrk1/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBBRK1 w - - 4 3	false	1	g8h8 O-O k - castle king g8 h8 f8	a2a3:a3 a2a4:a4 b1a3:Na3 b1c3:Nc3 b2b3:b3 b2b4:b4 c2c3:c3 c2c4:c4 d2d3:d3 d2d4:d4 e2e3:e3 e2e4:e4 f2f3:f3 f2f4:f4 g1h1:Kh1 g3e4:Ne4 g3f5:Nf5 g3h1:Nh1 g3h5:Nh5 h2h3:h3 h2h4:h4
+
+game	the-first-start
+start	0	ok	0	0	ongoing	false	false	0	bbqnnrkr/pppppppp/8/8/8/8/PPPPPPPP/BBQNNRKR w HFhf - 0 1	false	1	-	a2a3:a3 a2a4:a4 b2b3:b3 b2b4:b4 c2c3:c3 c2c4:c4 d1c3:Nc3 d1e3:Ne3 d2d3:d3 d2d4:d4 e1d3:Nd3 e1f3:Nf3 e2e3:e3 e2e4:e4 f2f3:f3 f2f4:f4 g2g3:g3 g2g4:g4 h2h3:h3 h2h4:h4
+play	e2e4	played	1	0	ongoing	true	false	1	bbqnnrkr/pppppppp/8/8/4P3/8/PPPP1PPP/BBQNNRKR b HFhf - 0 1	false	1	e2e4 e4 p - normal	a7a5:a5 a7a6:a6 b7b5:b5 b7b6:b6 c7c5:c5 c7c6:c6 d7d5:d5 d7d6:d6 d8c6:Nc6 d8e6:Ne6 e7e5:e5 e7e6:e6 e8d6:Nd6 e8f6:Nf6 f7f5:f5 f7f6:f6 g7g5:g5 g7g6:g6 h7h5:h5 h7h6:h6
+
+game	the-last-start
+start	959	ok	0	959	ongoing	false	false	0	rkrnnqbb/pppppppp/8/8/8/8/PPPPPPPP/RKRNNQBB w CAca - 0 1	false	1	-	a2a3:a3 a2a4:a4 b2b3:b3 b2b4:b4 c2c3:c3 c2c4:c4 d1c3:Nc3 d1e3:Ne3 d2d3:d3 d2d4:d4 e1d3:Nd3 e1f3:Nf3 e2e3:e3 e2e4:e4 f2f3:f3 f2f4:f4 g2g3:g3 g2g4:g4 h2h3:h3 h2h4:h4
+play	e2e4	played	1	959	ongoing	true	false	1	rkrnnqbb/pppppppp/8/8/4P3/8/PPPP1PPP/RKRNNQBB b CAca - 0 1	false	1	e2e4 e4 p - normal	a7a5:a5 a7a6:a6 b7b5:b5 b7b6:b6 c7c5:c5 c7c6:c6 d7d5:d5 d7d6:d6 d8c6:Nc6 d8e6:Ne6 e7e5:e5 e7e6:e6 e8d6:Nd6 e8f6:Nf6 f7f5:f5 f7f6:f6 g7g5:g5 g7g6:g6 h7h5:h5 h7h6:h6

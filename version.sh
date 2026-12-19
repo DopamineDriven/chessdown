@@ -3,9 +3,9 @@
 # Sets one package's version in every file that states it, so that they all move together.
 #
 #   ./version.sh <package> <version>
-#   ./version.sh pdfdown 0.17.0
+#   ./version.sh chessdown 0.17.0
 #
-#   <package>  pdfdown, tiffdown, jpegdown, rtfdown, xlsxdown, xlsdown, docxdown, docdown, pptxdown, audiodown, videodown, or mimedown
+#   <package>  chessdown
 #   <version>  a semver version: 1.2.3, or 1.2.3-next.1 for a prerelease
 #
 # Every file is read before any is written, so a file that is missing or states no version
@@ -24,10 +24,10 @@ usage() {
   cat >&2 <<'EOF'
 usage: ./version.sh <package> <version>
 
-  <package>  pdfdown, tiffdown, jpegdown, rtfdown, xlsxdown, xlsdown, docxdown, docdown, pptxdown, audiodown, videodown, or mimedown
+  <package>  chessdown
   <version>  a semver version: 1.2.3, or 1.2.3-next.1 for a prerelease
 
-example: ./version.sh pdfdown 0.17.0
+example: ./version.sh chessdown 0.17.0
 EOF
   exit 2
 }
@@ -92,44 +92,10 @@ package="$1"
 version="$2"
 
 case "$package" in
-  docx2pdf)
+  chessdown)
     files=(
       "crates/$package-node/package.json"
       "crates/$package-node/wasm/package.json"
-      "crates/$package-node/Cargo.toml"
-      "crates/$package/Cargo.toml"
-    )
-    ;;
-  pdfdown)
-    files=(
-      crates/pdfdown-node/package.json
-      crates/pdfdown-node/ocr/package.json
-      crates/pdfdown-node/wasm/package.json
-      crates/pdfdown-node/Cargo.toml
-      crates/pdfdown/Cargo.toml
-      crates/pdfdown-ocr/Cargo.toml
-      crates/pdfdown-meta/Cargo.toml
-    )
-    ;;
-  tiffdown | jpegdown)
-    files=(
-      "crates/$package-node/package.json"
-      "crates/$package-node/ocr/package.json"
-      "crates/$package-node/Cargo.toml"
-      "crates/$package/Cargo.toml"
-    )
-    ;;
-  rtfdown | xlsxdown | xlsdown | docxdown | docdown | mimedown)
-    files=(
-      "crates/$package-node/package.json"
-      "crates/$package-node/wasm/package.json"
-      "crates/$package-node/Cargo.toml"
-      "crates/$package/Cargo.toml"
-    )
-    ;;
-  pptxdown | audiodown | videodown)
-    files=(
-      "crates/$package-node/package.json"
       "crates/$package-node/Cargo.toml"
       "crates/$package/Cargo.toml"
     )

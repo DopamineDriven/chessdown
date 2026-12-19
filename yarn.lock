@@ -5,6 +5,16 @@ __metadata:
   version: 10
   cacheKey: 10c0
 
+"@d0paminedriven/chessdown-wasm@workspace:crates/chessdown-node/wasm":
+  version: 0.0.0-use.local
+  resolution: "@d0paminedriven/chessdown-wasm@workspace:crates/chessdown-node/wasm"
+  dependencies:
+    "@emnapi/core": "npm:2.0.0-beta.6"
+    "@emnapi/runtime": "npm:2.0.0-beta.6"
+    "@napi-rs/wasm-runtime": "npm:1.3.0"
+  languageName: unknown
+  linkType: soft
+
 "@d0paminedriven/chessdown@workspace:crates/chessdown-node":
   version: 0.0.0-use.local
   resolution: "@d0paminedriven/chessdown@workspace:crates/chessdown-node"
