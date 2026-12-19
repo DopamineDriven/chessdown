@@ -1,0 +1,390 @@
+[Event "castle-rook-only"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Chess960"]
+[SetUp "1"]
+[FEN "4k3/8/8/8/8/8/8/6KR w H - 0 1"]
+
+1. O-O *
+
+[Event "castle-king-only"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Chess960"]
+[SetUp "1"]
+[FEN "4k3/8/8/8/8/8/8/3RK3 w D - 0 1"]
+
+1. O-O-O *
+
+[Event "castle-king-and-rook-change-places"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Chess960"]
+[SetUp "1"]
+[FEN "4k3/8/8/8/8/8/8/5KR1 w G - 0 1"]
+
+1. O-O *
+
+[Event "castle-king-and-rook-both-move"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Chess960"]
+[SetUp "1"]
+[FEN "4k3/8/8/8/8/8/8/4K2R w H - 0 1"]
+
+1. O-O *
+
+[Event "castle-rook-lands-where-the-king-stood"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Chess960"]
+[SetUp "1"]
+[FEN "4k3/8/8/8/8/8/8/5K1R w H - 0 1"]
+
+1. O-O *
+
+[Event "castle-king-crosses-the-rook"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Chess960"]
+[SetUp "1"]
+[FEN "k7/8/8/8/8/8/8/3KR3 w E - 0 1"]
+
+1. O-O *
+
+[Event "castle-king-lands-where-the-rook-stood"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Chess960"]
+[SetUp "1"]
+[FEN "2r1k3/8/8/8/8/8/8/4K3 b c - 0 1"]
+
+1... O-O-O *
+
+[Event "a-rook-that-goes-home-brings-no-right-back"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Chess960"]
+[SetUp "1"]
+[FEN "4k3/8/8/8/8/8/8/4K2R w H - 0 1"]
+
+1. O-O *
+
+[Event "a-capture-on-a-rooks-square-costs-both-sides-a-right"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Chess960"]
+[SetUp "1"]
+[FEN "r3k2r/8/8/8/8/8/8/R3K2R w HAha - 0 1"]
+
+1. Rxa8+ Ke7 2. O-O *
+
+[Event "no-castle-across-an-attacked-square"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Chess960"]
+[SetUp "1"]
+[FEN "4k3/8/8/8/8/5r2/8/4K2R w H - 0 1"]
+
+1. Ke2 *
+
+[Event "no-castle-when-the-rook-shields-the-king"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Chess960"]
+[SetUp "1"]
+[FEN "4k3/8/8/8/8/8/8/qRK5 w B - 0 1"]
+
+1. Rxa1 *
+
+[Event "checkmate"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Chess960"]
+[SetUp "1"]
+[FEN "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w HAha - 0 1"]
+
+1. f3 e5 2. g4 d6 *
+
+[Event "stalemate"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "1/2-1/2"]
+[Variant "Chess960"]
+[SetUp "1"]
+[FEN "7k/8/6K1/8/8/8/8/5Q2 w - - 0 1"]
+
+1. Qf7 1/2-1/2
+
+[Event "insufficient-material"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "1/2-1/2"]
+[Variant "Chess960"]
+[SetUp "1"]
+[FEN "8/8/8/8/2k5/4p3/4K3/8 w - - 0 1"]
+
+1. Kxe3 1/2-1/2
+
+[Event "a-lone-knight-cannot-mate"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "1/2-1/2"]
+[Variant "Chess960"]
+[SetUp "1"]
+[FEN "8/8/8/8/2k5/4p3/4K1N1/8 w - - 0 1"]
+
+1. Nxe3+ 1/2-1/2
+
+[Event "bishops-on-squares-of-one-color-cannot-mate"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "1/2-1/2"]
+[Variant "Chess960"]
+[SetUp "1"]
+[FEN "8/8/4kb2/8/8/4K1B1/4p3/8 w - - 0 1"]
+
+1. Kxe2 1/2-1/2
+
+[Event "bishops-on-squares-of-both-colors-can-mate"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Chess960"]
+[SetUp "1"]
+[FEN "8/8/4kb2/8/8/4KB2/4p3/8 w - - 0 1"]
+
+1. Kxe2 *
+
+[Event "fivefold-repetition"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "1/2-1/2"]
+[Variant "Chess960"]
+[SetUp "1"]
+[FEN "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w HAha - 0 1"]
+
+1. Nf3 Nf6 2. Ng1 Ng8 3. Nf3 Nf6 4. Ng1 Ng8 5. Nf3 Nf6 6. Ng1 Ng8 7. Nf3 Nf6 8.
+Ng1 Ng8 1/2-1/2
+
+[Event "a-position-with-other-rights-is-another-position"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Chess960"]
+[SetUp "1"]
+[FEN "rn2k2r/8/8/8/8/8/8/RN2K2R w HAha - 0 1"]
+
+1. Rg1 Rg8 2. Rh1 Rh8 3. Nc3 Nc6 4. Nb1 Nb8 5. Nc3 Nc6 6. Nb1 Nb8 *
+
+[Event "seventy-five-moves"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "1/2-1/2"]
+[Variant "Chess960"]
+[SetUp "1"]
+[FEN "4k3/8/8/8/8/8/8/R3K3 w - - 148 100"]
+
+100. Ra2 Kd8 1/2-1/2
+
+[Event "a-mate-on-the-move-that-fills-the-count"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "1-0"]
+[Variant "Chess960"]
+[SetUp "1"]
+[FEN "6k1/5ppp/8/8/8/8/8/R3K3 w - - 149 100"]
+
+100. Ra8# 1-0
+
+[Event "promotion"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Chess960"]
+[SetUp "1"]
+[FEN "1r2k3/P7/8/8/8/8/8/4K3 w - - 0 1"]
+
+1. a8=N *
+
+[Event "en-passant"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Chess960"]
+[SetUp "1"]
+[FEN "4k3/8/8/8/3p4/8/4P3/4K3 w - - 0 1"]
+
+1. e4 dxe3 *
+
+[Event "no-en-passant-by-a-pinned-pawn"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Chess960"]
+[SetUp "1"]
+[FEN "8/8/8/8/k2p3R/8/4P3/4K3 w - - 0 1"]
+
+1. e4 d3 *
+
+[Event "en-passant-mate"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "0-1"]
+[Variant "Chess960"]
+[SetUp "1"]
+[FEN "brkbn1rn/pppppp1p/7q/8/3PP1p1/6N1/PPP2PPP/BRKBNQR1 w GBgb - 2 4"]
+
+4. f4 gxf3# 0-1
+
+[Event "refusals"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Chess960"]
+[SetUp "1"]
+[FEN "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w HAha - 0 1"]
+
+1. e4 *
+
+[Event "a-move-after-an-undo-drops-what-was-undone"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Chess960"]
+[SetUp "1"]
+[FEN "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w HAha - 0 1"]
+
+1. e4 e6 *
+
+[Event "both-sides-castle-with-the-rook-alone"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Chess960"]
+[SetUp "1"]
+[FEN "rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1"]
+
+1. Ng3 Ng6 2. O-O O-O *
+
+[Event "the-first-start"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Chess960"]
+[SetUp "1"]
+[FEN "bbqnnrkr/pppppppp/8/8/8/8/PPPPPPPP/BBQNNRKR w HFhf - 0 1"]
+
+1. e4 *
+
+[Event "the-last-start"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Chess960"]
+[SetUp "1"]
+[FEN "rkrnnqbb/pppppppp/8/8/8/8/PPPPPPPP/RKRNNQBB w CAca - 0 1"]
+
+1. e4 *

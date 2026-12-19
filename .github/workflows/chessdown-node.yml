@@ -1,0 +1,276 @@
+# CI for @d0paminedriven/chessdown (crates/chessdown-node).
+#
+# GitHub only runs workflows from this directory, so this file holds the triggers and the
+# job graph and nothing else. What each job does lives with the package, as composite
+# actions in crates/chessdown-node/ci, and the build and test matrices are derived from
+# `napi.targets` in its package.json by ci/matrix.ts.
+name: chessdown-node
+env:
+  DEBUG: napi:*
+  # The oldest macOS that Node 24, this package's floor, runs on.
+  MACOSX_DEPLOYMENT_TARGET: "13.5"
+  CARGO_INCREMENTAL: "1"
+  # The git hooks are for local commits.
+  HUSKY: "0"
+on:
+  push:
+    branches:
+      - main
+    tags-ignore:
+      - "**"
+    paths:
+      - crates/chessdown-node/**
+      - crates/chessdown/**
+      - Cargo.toml
+      - Cargo.lock
+      # What the Rust is formatted by, which the lint job checks.
+      - rustfmt.toml
+      # The yarn workspace is rooted at the repository: one manifest, one lockfile, and one
+      # catalog of versions serve every package, so a change to any of them is a change here.
+      - package.json
+      - yarn.lock
+      - .yarnrc.yml
+      - .github/workflows/chessdown-node.yml
+  pull_request:
+    branches:
+      - main
+    paths:
+      - crates/chessdown-node/**
+      - crates/chessdown/**
+      - Cargo.toml
+      - Cargo.lock
+      # What the Rust is formatted by, which the lint job checks.
+      - rustfmt.toml
+      # The yarn workspace is rooted at the repository: one manifest, one lockfile, and one
+      # catalog of versions serve every package, so a change to any of them is a change here.
+      - package.json
+      - yarn.lock
+      - .yarnrc.yml
+      - .github/workflows/chessdown-node.yml
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+defaults:
+  run:
+    # Every step runs at the repository root: yarn's commands name their package, and
+    # cargo's workspace is rooted there too.
+    shell: bash
+jobs:
+  plan:
+    name: Plan targets
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.plan.outputs.build }}
+      test_host: ${{ steps.plan.outputs.test_host }}
+      test_docker: ${{ steps.plan.outputs.test_docker }}
+      wasi: ${{ steps.plan.outputs.wasi }}
+      freebsd: ${{ steps.plan.outputs.freebsd }}
+      # False when the commit is another package's release (`<name>@<version>`). Every job
+      # below then skips, so one release does not queue every package's pipeline.
+      run: ${{ steps.plan.outputs.run }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26
+      - name: Read napi.targets
+        id: plan
+        run: node crates/chessdown-node/ci/matrix.ts >> "$GITHUB_OUTPUT"
+  lint:
+    name: Lint and Rust tests
+    needs: plan
+    if: ${{ needs.plan.outputs.run == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./crates/chessdown-node/ci/setup
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - name: Oxlint
+        run: yarn workspace @d0paminedriven/chessdown lint
+      - name: Rust formatting
+        run: cargo fmt --all --check
+      # The binding builds the library with none of its features, so the workspace commands
+      # lint and test it as the addon has it.
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      # Among the tests: the moves of random games from any of the 960 starts held against
+      # cozy-chess, and the fixtures every runtime replays held to what the scripts give.
+      - name: Rust tests
+        run: cargo test --workspace
+      # `serde`, and `parallel`, which counts positions on every core. A Rust consumer may
+      # turn them on, so the library is linted and tested with both.
+      - name: Clippy with every feature
+        run: cargo clippy --workspace --all-features --all-targets -- -D warnings
+      - name: Rust tests with every feature
+        run: cargo test -p chessdown --all-features
+      # The deep counts, which want an optimized build: Stockfish's for a set of positions,
+      # and cozy-chess's four moves deep from each of the 960 starts. The test that replays
+      # real games runs here too, and passes saying it found none: they are not in the
+      # repository.
+      - name: Deep counts
+        run: cargo test -p chessdown --release --all-features -- --ignored
+  build:
+    needs: plan
+    if: ${{ needs.plan.outputs.run == 'true' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        settings: ${{ fromJSON(needs.plan.outputs.build) }}
+    name: ${{ matrix.settings.test && 'Build and test' || 'Build' }} ${{ matrix.settings.target }}
+    runs-on: ${{ matrix.settings.host }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./crates/chessdown-node/ci/setup
+      - uses: ./crates/chessdown-node/ci/build
+        with:
+          target: ${{ matrix.settings.target }}
+          flags: ${{ matrix.settings.flags }}
+          test: ${{ matrix.settings.test }}
+  build-freebsd:
+    needs: plan
+    if: ${{ needs.plan.outputs.run == 'true' && needs.plan.outputs.freebsd == 'true' }}
+    name: Build x86_64-unknown-freebsd
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./crates/chessdown-node/ci/build-freebsd
+  test-host:
+    needs:
+      - plan
+      - build
+    if: ${{ needs.plan.outputs.run == 'true' && needs.plan.outputs.test_host != '[]' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        settings: ${{ fromJSON(needs.plan.outputs.test_host) }}
+    name: Test ${{ matrix.settings.target }} - node@${{ matrix.settings.node }}
+    runs-on: ${{ matrix.settings.host }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./crates/chessdown-node/ci/setup
+        with:
+          node-version: ${{ matrix.settings.node }}
+          architecture: ${{ matrix.settings.architecture }}
+      - uses: ./crates/chessdown-node/ci/test
+        with:
+          target: ${{ matrix.settings.target }}
+          mode: host
+  test-docker:
+    needs:
+      - plan
+      - build
+    if: ${{ needs.plan.outputs.run == 'true' && needs.plan.outputs.test_docker != '[]' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        settings: ${{ fromJSON(needs.plan.outputs.test_docker) }}
+    name: Test ${{ matrix.settings.target }} - node@${{ matrix.settings.node }}
+    runs-on: ${{ matrix.settings.host }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./crates/chessdown-node/ci/setup
+        with:
+          node-version: ${{ matrix.settings.node }}
+          # The tests run in a container that may differ from the runner in libc, so
+          # install the native parts of the dev dependencies for both.
+          cpu: '["current", "arm64", "x64", "arm"]'
+          libc: '["current", "musl", "gnu"]'
+      - uses: ./crates/chessdown-node/ci/test
+        with:
+          target: ${{ matrix.settings.target }}
+          mode: docker
+          image: ${{ matrix.settings.image }}
+          platform: ${{ matrix.settings.platform }}
+          typecheck: ${{ matrix.settings.typecheck }}
+  test-wasi:
+    needs:
+      - plan
+      - build
+    if: ${{ needs.plan.outputs.run == 'true' && needs.plan.outputs.wasi == 'true' }}
+    name: Test wasm32-wasip1-threads - node@26
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./crates/chessdown-node/ci/setup
+      - uses: ./crates/chessdown-node/ci/test
+        with:
+          target: wasm32-wasip1-threads
+          mode: wasi
+  wasm:
+    needs: plan
+    if: ${{ needs.plan.outputs.run == 'true' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest Node the package says it runs on, and the current one.
+        node: ["24", "26"]
+    name: WebAssembly package - node@${{ matrix.node }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./crates/chessdown-node/ci/setup
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: ./crates/chessdown-node/ci/wasm
+        with:
+          # One of the two keeps what it built, for the publish job.
+          upload: ${{ matrix.node == '26' }}
+  publish:
+    name: Publish
+    needs:
+      - plan
+      - lint
+      - build-freebsd
+      - test-host
+      - test-docker
+      - test-wasi
+      - wasm
+    # Runs when nothing it waits on failed, including when one of them was skipped
+    # because package.json lists no target of that kind.
+    if: ${{ needs.plan.outputs.run == 'true' && !failure() && !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # For npm provenance.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./crates/chessdown-node/ci/setup
+      - uses: ./crates/chessdown-node/ci/publish
+        with:
+          release-name: chessdown
+          # Only a push to main may publish; pull requests and manual runs never do.
+          allow-release: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          npm-token: ${{ secrets.NPM_TOKEN }}
+  publish-wasm:
+    name: Publish chessdown-wasm
+    needs:
+      - plan
+      - lint
+      - build-freebsd
+      - test-host
+      - test-docker
+      - test-wasi
+      - wasm
+    if: ${{ needs.plan.outputs.run == 'true' && !failure() && !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # For npm provenance.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./crates/chessdown-node/ci/setup
+      - uses: ./crates/chessdown-node/ci/publish-wasm
+        with:
+          # Released by the base package's commit; wasm/package.json must be at the same version.
+          release-name: chessdown
+          # Only a push to main may publish; pull requests and manual runs never do.
+          allow-release: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          npm-token: ${{ secrets.NPM_TOKEN }}

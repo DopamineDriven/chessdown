@@ -1,3 +1,4 @@
+#:schema https://www.schemastore.org/cargo.json
 [workspace]
 resolver = "3"
 members = ["crates/chessdown", "crates/chessdown-node"]
@@ -9,7 +10,6 @@ rust-version = "1.100.0"
 
 [workspace.dependencies]
 arrayvec = { version = "0.7.9" }
-bitflags = { version = "2.13.2" }
 cozy-chess = { version = "0.3.4" }
 criterion = { version = "0.8.2" }
 napi = { version = "3.17.0", features = ["napi10"] }

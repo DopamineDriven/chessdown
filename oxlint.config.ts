@@ -17,13 +17,7 @@ const base = {
       "off",
       { checksVoidReturn: { attributes: false } }
     ],
-    "typescript/consistent-type-imports": [
-      "warn",
-      {
-        prefer: "type-imports",
-        fixStyle: "separate-type-imports"
-      }
-    ],
+    "typescript/consistent-type-imports": "off",
     "typescript/no-floating-promises": "off",
     "no-unused-expressions": "off",
     "import/no-namespace": "off",
