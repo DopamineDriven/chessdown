@@ -140,6 +140,24 @@ fn a_move_the_position_does_not_allow_is_not_described() {
   assert_eq!(position.describe(mv("e1e3")), Err(IllegalMove(mv("e1e3"))));
 }
 
+#[test]
+fn a_line_of_moves_is_told_as_far_as_it_can_be_played() {
+  let start = Position::start(ScharnaglId::STANDARD);
+  let line = start.described_line(&[mv("e2e4"), mv("e7e5"), mv("g1f3")]);
+  let sans: Vec<&str> = line.iter().map(|told| told.san.as_str()).collect();
+  assert_eq!(sans, ["e4", "e5", "Nf3"]);
+  // Each move is told in the position the one before it gave.
+  assert_eq!(
+    line[2].after,
+    read("rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2")
+  );
+  // A move that cannot be played ends the line, and what was told before it stands.
+  let stopped = start.described_line(&[mv("e2e4"), mv("e2e4"), mv("e7e5")]);
+  assert_eq!(stopped, line[..1]);
+  assert!(start.described_line(&[mv("e2e5"), mv("e7e5")]).is_empty());
+  assert!(start.described_line(&[]).is_empty());
+}
+
 proptest! {
   #![proptest_config(ProptestConfig::with_cases(64))]
 

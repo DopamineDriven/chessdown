@@ -41,10 +41,20 @@ runs:
       shell: bash
       working-directory: crates/chessdown-node
       run: ls -la
+    - name: Download the package with an engine
+      if: ${{ inputs.mode != 'wasi' }}
+      uses: actions/download-artifact@v7
+      with:
+        name: stocked-bindings-${{ inputs.target }}
+        path: crates/chessdown-node/stocked
     - name: Typecheck the tests
       if: ${{ inputs.typecheck == 'true' }}
       shell: bash
       run: yarn workspace @d0paminedriven/chessdown tsc --noEmit -p __test__
+    - name: Typecheck the tests of the package with an engine
+      if: ${{ inputs.typecheck == 'true' && inputs.mode != 'wasi' }}
+      shell: bash
+      run: yarn workspace @d0paminedriven/chessdown tsc --noEmit -p stocked
     - name: Test on the runner
       if: ${{ inputs.mode == 'host' }}
       shell: bash
@@ -65,6 +75,25 @@ runs:
           --platform "$PLATFORM" \
           "$IMAGE" \
           sh -lc 'node node_modules/tsx/dist/cli.mjs --test "__test__/**/*.spec.ts"'
+    - name: Test the package with an engine on the runner
+      if: ${{ inputs.mode == 'host' }}
+      shell: bash
+      # No engine is run: a stand-in writes what Stockfish wrote in the recorded
+      # conversations. The test that asks a real engine skips itself here.
+      run: yarn workspace @d0paminedriven/chessdown test:stocked
+    - name: Test the package with an engine in a container
+      if: ${{ inputs.mode == 'docker' }}
+      shell: bash
+      env:
+        IMAGE: ${{ inputs.image }}
+        PLATFORM: ${{ inputs.platform }}
+      run: |
+        docker run --rm \
+          -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" \
+          -w "$GITHUB_WORKSPACE/crates/chessdown-node" \
+          --platform "$PLATFORM" \
+          "$IMAGE" \
+          sh -lc 'node node_modules/tsx/dist/cli.mjs --test "stocked/__test__/**/*.spec.ts"'
     - name: Test the WebAssembly build
       if: ${{ inputs.mode == 'wasi' }}
       shell: bash

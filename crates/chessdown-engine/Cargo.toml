@@ -1,0 +1,18 @@
+[package]
+name                   = "chessdown-engine"
+version                = "0.2.0"
+description            = "holds a chess engine: starts the program and has the conversation with it; what chessdown-stocked adds to chessdown"
+edition.workspace      = true
+license.workspace      = true
+rust-version.workspace = true
+
+[dependencies]
+chessdown.workspace = true
+
+# A stand-in for an engine, for the tests of this crate. It writes what Stockfish wrote in
+# the recorded conversations and is no part of what the crate gives.
+[[bin]]
+name = "stand-in-engine"
+path = "src/bin/stand_in_engine.rs"
+test = false
+doc  = false

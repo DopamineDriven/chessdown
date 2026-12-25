@@ -15,7 +15,8 @@
       "ESNext.AsyncIterable",
       "ESNext.Collection",
       "ES2018.AsyncIterable",
-      "DOM"
+      "DOM",
+      "ES2026"
     ]
   },
   "include": ["."],

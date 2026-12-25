@@ -1,0 +1,643 @@
+# Conversations with an engine for every runtime to replay. Written and checked as games.tsv
+# is, from the conversations with Stockfish that stockfish.txt holds. Not to be edited by hand.
+#
+# A line that begins `session` names the conversation that follows, which is with one engine
+# from its first line. After it each line is one of three, in fields with a tab between them.
+#
+# do     Something the caller does, as stockfish.txt has it after its `!`: start, ask and what
+#        is asked, cancel and which ask of this conversation counted from 1, or gone and why.
+# hear   A line the engine wrote, handed to the session.
+# =      One thing that came of the `do` or the `hear` above it, in the order they came.
+#
+# What comes of a line is:
+#
+# asked     After an ask, and before anything else: the number the request was given.
+# send      A line to send to the engine.
+# named     The engine's name, its author, and what it can be set to with ` | ` between: each
+#           a name, its kind, and what the kind has. A check has what it starts as. A spin has
+#           what it starts as, its least and its most. A combo has what it starts as and its
+#           choices with a `/` between. A text has what it starts as, or <empty>. A button
+#           has nothing.
+# progress  The request's number, what it was asked about in four fields, which of the
+#           engine's lines this is, and what the line says in thirteen.
+# answered  The request's number, what it was asked about in four fields, and the answer:
+#           found, the engine's name and what it found in thirteen fields
+#           over, what came of the game as games.tsv has it, and how its last position stands
+#           cancelled
+#           failed, why, and the same in words. Why is gone and the reason, no-move,
+#           not-a-move, illegal and the move, not-offered and the option, or out-of-range and
+#           the option, the value, its least and its most.
+#
+# What a request was asked about is the game's name, how many times the game had changed, how
+# many moves led to the position, and the position.
+#
+# What a line says, or what was found:
+#
+#  1 depth            how many plies deep
+#  2 selective depth  the deepest along any one line
+#  3 evaluation       from White's side: cp and hundredths of a pawn, or mate, who mates and
+#                     in how many moves
+#  4 bound            exact, lower or upper
+#  5 odds             thousandths that White wins, that it is drawn, that Black wins
+#  6 nodes            positions looked at
+#  7 nodes a second
+#  8 hash             how full the engine's table is, in thousandths
+#  9 tablebase hits
+# 10 time             milliseconds
+# 11 best move        the move the engine would play, as field 13 of games.tsv has a move
+# 12 line             the line of play, each move as move:notation
+# 13 line as written  the same as the engine wrote it
+#
+# Anything that is missing is -.
+
+session	a-session
+do	start
+=	send	uci
+hear	Stockfish 19 WASM by the Stockfish developers (see AUTHORS file)
+hear	id name Stockfish 19 WASM
+hear	id author the Stockfish developers (see AUTHORS file)
+hear	option name Threads type spin default 1 min 1 max 1
+hear	option name Hash type spin default 16 min 1 max 33554432
+hear	option name Clear Hash type button
+hear	option name Ponder type check default false
+hear	option name MultiPV type spin default 1 min 1 max 256
+hear	option name Skill Level type spin default 20 min 0 max 20
+hear	option name Move Overhead type spin default 10 min 0 max 5000
+hear	option name nodestime type spin default 0 min 0 max 10000
+hear	option name UCI_Chess960 type check default false
+hear	option name UCI_LimitStrength type check default false
+hear	option name UCI_Elo type spin default 1320 min 1320 max 3190
+hear	option name UCI_ShowWDL type check default false
+hear	option name EvalFile type string default nn-1a298aa575a0.nnue
+hear	uciok
+=	named	Stockfish 19 WASM	the Stockfish developers (see AUTHORS file)	Threads spin 1 1 1 | Hash spin 16 1 33554432 | Clear Hash button | Ponder check false | MultiPV spin 1 1 256 | Skill Level spin 20 0 20 | Move Overhead spin 10 0 5000 | nodestime spin 0 0 10000 | UCI_Chess960 check false | UCI_LimitStrength check false | UCI_Elo spin 1320 1320 3190 | UCI_ShowWDL check false | EvalFile text nn-1a298aa575a0.nnue
+do	ask	game=one	fen=rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1	moves=f1g3 f8g6	depth=6	wdl=true
+=	asked	1
+=	send	setoption name UCI_Chess960 value true
+=	send	setoption name Threads value 1
+=	send	setoption name Hash value 16
+=	send	setoption name MultiPV value 1
+=	send	setoption name UCI_ShowWDL value true
+=	send	setoption name Skill Level value 20
+=	send	setoption name UCI_LimitStrength value false
+=	send	ucinewgame
+=	send	isready
+hear	readyok
+=	send	position fen rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1 moves f1g3 f8g6
+=	send	go depth 6
+hear	info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+hear	info depth 1 seldepth 2 multipv 1 score cp 79 wdl 300 699 1 nodes 22 nps 11000 hashfull 0 time 2 pv h2h4
+=	progress	1	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	1	2	cp 79	exact	300 699 1	22	11000	0	-	2	-	h2h4:h4	h2h4
+hear	info depth 2 seldepth 3 multipv 1 score cp 127 wdl 746 254 0 nodes 51 nps 17000 hashfull 0 time 3 pv h2h4
+=	progress	1	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	2	3	cp 127	exact	746 254 0	51	17000	0	-	3	-	h2h4:h4	h2h4
+hear	info depth 3 seldepth 9 multipv 1 score cp 49 wdl 118 879 3 nodes 756 nps 189000 hashfull 0 time 4 pv e2e3 c7c5 h2h4 h7h5 d1h5 e7e6 h5g6
+=	progress	1	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	3	9	cp 49	exact	118 879 3	756	189000	0	-	4	-	e2e3:e3 c7c5:c5 h2h4:h4 h7h5:h5 d1h5:Bxh5 e7e6:e6 h5g6:Bxg6	e2e3 c7c5 h2h4 h7h5 d1h5 e7e6 h5g6
+hear	info depth 4 seldepth 7 multipv 1 score cp 51 wdl 124 874 2 nodes 1183 nps 236600 hashfull 0 time 5 pv h2h4 h7h5 d2d4 e7e6
+=	progress	1	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	4	7	cp 51	exact	124 874 2	1183	236600	0	-	5	-	h2h4:h4 h7h5:h5 d2d4:d4 e7e6:e6	h2h4 h7h5 d2d4 e7e6
+hear	info depth 5 seldepth 7 multipv 1 score cp 52 wdl 128 870 2 nodes 1234 nps 246800 hashfull 0 time 5 pv h2h4 h7h5 d2d4 e7e6 c2c4
+=	progress	1	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	5	7	cp 52	exact	128 870 2	1234	246800	0	-	5	-	h2h4:h4 h7h5:h5 d2d4:d4 e7e6:e6 c2c4:c4	h2h4 h7h5 d2d4 e7e6 c2c4
+hear	info depth 6 seldepth 7 multipv 1 score cp 61 wdl 173 825 2 nodes 1562 nps 260333 hashfull 0 time 6 pv d2d4 e7e6
+=	progress	1	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	6	7	cp 61	exact	173 825 2	1562	260333	0	-	6	-	d2d4:d4 e7e6:e6	d2d4 e7e6
+hear	bestmove d2d4 ponder e7e6
+=	answered	1	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	found	Stockfish 19 WASM	6	7	cp 61	exact	173 825 2	1562	260333	0	-	6	d2d4 d4 p - normal	d2d4:d4 e7e6:e6	d2d4 e7e6
+do	ask	game=one	fen=rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1	moves=f1g3 f8g6 d2d4	depth=6	wdl=true
+=	asked	2
+=	send	position fen rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1 moves f1g3 f8g6 d2d4
+=	send	go depth 6
+hear	info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+hear	info depth 1 seldepth 3 multipv 1 score cp -35 wdl 5 924 71 nodes 24 nps 24000 hashfull 0 time 1 pv h7h5
+=	progress	2	one	3	3	rnqbb1kr/pppppppp/6n1/8/3P4/6N1/PPP1PPPP/RNQBB1KR b HAha - 0 2	1	1	3	cp 35	exact	71 924 5	24	24000	0	-	1	-	h7h5:h5	h7h5
+hear	info depth 2 seldepth 6 multipv 1 score cp -50 wdl 3 876 121 nodes 339 nps 339000 hashfull 0 time 1 pv e7e6 c2c4
+=	progress	2	one	3	3	rnqbb1kr/pppppppp/6n1/8/3P4/6N1/PPP1PPPP/RNQBB1KR b HAha - 0 2	1	2	6	cp 50	exact	121 876 3	339	339000	0	-	1	-	e7e6:e6 c2c4:c4	e7e6 c2c4
+hear	info depth 3 seldepth 4 multipv 1 score cp -48 wdl 3 885 112 nodes 390 nps 390000 hashfull 0 time 1 pv e7e6 c2c4 d7d6
+=	progress	2	one	3	3	rnqbb1kr/pppppppp/6n1/8/3P4/6N1/PPP1PPPP/RNQBB1KR b HAha - 0 2	1	3	4	cp 48	exact	112 885 3	390	390000	0	-	1	-	e7e6:e6 c2c4:c4 d7d6:d6	e7e6 c2c4 d7d6
+hear	info depth 4 seldepth 6 multipv 1 score cp -49 wdl 3 879 118 nodes 614 nps 614000 hashfull 0 time 1 pv e7e6 e2e4 d7d6 c2c4
+=	progress	2	one	3	3	rnqbb1kr/pppppppp/6n1/8/3P4/6N1/PPP1PPPP/RNQBB1KR b HAha - 0 2	1	4	6	cp 49	exact	118 879 3	614	614000	0	-	1	-	e7e6:e6 e2e4:e4 d7d6:d6 c2c4:c4	e7e6 e2e4 d7d6 c2c4
+hear	info depth 5 seldepth 7 multipv 1 score cp -47 wdl 3 890 107 nodes 969 nps 484500 hashfull 0 time 2 pv e7e6 e2e4
+=	progress	2	one	3	3	rnqbb1kr/pppppppp/6n1/8/3P4/6N1/PPP1PPPP/RNQBB1KR b HAha - 0 2	1	5	7	cp 47	exact	107 890 3	969	484500	0	-	2	-	e7e6:e6 e2e4:e4	e7e6 e2e4
+hear	info depth 6 seldepth 8 multipv 1 score cp -47 wdl 3 889 108 nodes 1630 nps 543333 hashfull 1 time 3 pv h7h5 h2h4 e7e6 c2c4 d8h4
+=	progress	2	one	3	3	rnqbb1kr/pppppppp/6n1/8/3P4/6N1/PPP1PPPP/RNQBB1KR b HAha - 0 2	1	6	8	cp 47	exact	108 889 3	1630	543333	1	-	3	-	h7h5:h5 h2h4:h4 e7e6:e6 c2c4:c4 d8h4:Bxh4	h7h5 h2h4 e7e6 c2c4 d8h4
+hear	bestmove h7h5 ponder h2h4
+=	answered	2	one	3	3	rnqbb1kr/pppppppp/6n1/8/3P4/6N1/PPP1PPPP/RNQBB1KR b HAha - 0 2	found	Stockfish 19 WASM	6	8	cp 47	exact	108 889 3	1630	543333	1	-	3	h7h5 h5 p - normal	h7h5:h5 h2h4:h4 e7e6:e6 c2c4:c4 d8h4:Bxh4	h7h5 h2h4 e7e6 c2c4 d8h4
+do	ask	game=one	fen=rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1	moves=f1g3 f8g6 d2d4	ply=1	nodes=5000	wdl=true	fresh=true
+=	asked	3
+=	send	ucinewgame
+=	send	isready
+hear	readyok
+=	send	position fen rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1 moves f1g3
+=	send	go nodes 5000
+hear	info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+hear	info depth 1 seldepth 2 multipv 1 score cp 43 wdl 95 902 3 nodes 20 nps 20000 hashfull 0 time 1 pv h7h5
+=	progress	3	one	3	1	rnqbbnkr/pppppppp/8/8/8/6N1/PPPPPPPP/RNQBB1KR b HAha - 1 1	1	1	2	cp -43	exact	3 902 95	20	20000	0	-	1	-	h7h5:h5	h7h5
+hear	info depth 2 seldepth 3 multipv 1 score cp 70 wdl 234 765 1 nodes 47 nps 47000 hashfull 0 time 1 pv h7h5
+=	progress	3	one	3	1	rnqbbnkr/pppppppp/8/8/8/6N1/PPPPPPPP/RNQBB1KR b HAha - 1 1	1	2	3	cp -70	exact	1 765 234	47	47000	0	-	1	-	h7h5:h5	h7h5
+hear	info depth 3 seldepth 4 multipv 1 score cp 38 wdl 78 918 4 nodes 811 nps 811000 hashfull 0 time 1 pv h7h5 h2h4 d7d6
+=	progress	3	one	3	1	rnqbbnkr/pppppppp/8/8/8/6N1/PPPPPPPP/RNQBB1KR b HAha - 1 1	1	3	4	cp -38	exact	4 918 78	811	811000	0	-	1	-	h7h5:h5 h2h4:h4 d7d6:d6	h7h5 h2h4 d7d6
+hear	info depth 4 seldepth 5 multipv 1 score cp 26 wdl 50 943 7 nodes 1298 nps 1298000 hashfull 0 time 1 pv h7h5 h2h4 d7d6 d2d3
+=	progress	3	one	3	1	rnqbbnkr/pppppppp/8/8/8/6N1/PPPPPPPP/RNQBB1KR b HAha - 1 1	1	4	5	cp -26	exact	7 943 50	1298	1298000	0	-	1	-	h7h5:h5 h2h4:h4 d7d6:d6 d2d3:d3	h7h5 h2h4 d7d6 d2d3
+hear	info depth 5 seldepth 12 multipv 1 score cp -23 wdl 7 948 45 nodes 3084 nps 1028000 hashfull 0 time 3 pv h7h5 h2h4 c7c5 e2e4 b8c6 d2d3 e7e6 g3h5 d7d5
+=	progress	3	one	3	1	rnqbbnkr/pppppppp/8/8/8/6N1/PPPPPPPP/RNQBB1KR b HAha - 1 1	1	5	12	cp 23	exact	45 948 7	3084	1028000	0	-	3	-	h7h5:h5 h2h4:h4 c7c5:c5 e2e4:e4 b8c6:Nc6 d2d3:d3 e7e6:e6 g3h5:Nxh5 d7d5:d5	h7h5 h2h4 c7c5 e2e4 b8c6 d2d3 e7e6 g3h5 d7d5
+hear	info depth 6 seldepth 9 multipv 1 score cp -22 wdl 8 949 43 nodes 4566 nps 1141500 hashfull 0 time 4 pv h7h5 h2h4 c7c5 d2d3
+=	progress	3	one	3	1	rnqbbnkr/pppppppp/8/8/8/6N1/PPPPPPPP/RNQBB1KR b HAha - 1 1	1	6	9	cp 22	exact	43 949 8	4566	1141500	0	-	4	-	h7h5:h5 h2h4:h4 c7c5:c5 d2d3:d3	h7h5 h2h4 c7c5 d2d3
+hear	info depth 7 seldepth 13 multipv 1 score cp -22 upperbound wdl 8 949 43 nodes 5002 nps 1000400 hashfull 0 time 5 pv h7h5 h2h4
+=	progress	3	one	3	1	rnqbbnkr/pppppppp/8/8/8/6N1/PPPPPPPP/RNQBB1KR b HAha - 1 1	1	7	13	cp 22	lower	43 949 8	5002	1000400	0	-	5	-	h7h5:h5 h2h4:h4	h7h5 h2h4
+hear	bestmove h7h5 ponder h2h4
+=	answered	3	one	3	1	rnqbbnkr/pppppppp/8/8/8/6N1/PPPPPPPP/RNQBB1KR b HAha - 1 1	found	Stockfish 19 WASM	6	9	cp 22	exact	43 949 8	4566	1141500	0	-	4	h7h5 h5 p - normal	h7h5:h5 h2h4:h4 c7c5:c5 d2d3:d3	h7h5 h2h4 c7c5 d2d3
+do	ask	game=two	fen=6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1	depth=5	wdl=true	lines=3
+=	asked	4
+=	send	setoption name UCI_Chess960 value true
+=	send	setoption name Threads value 1
+=	send	setoption name Hash value 16
+=	send	setoption name MultiPV value 3
+=	send	setoption name UCI_ShowWDL value true
+=	send	setoption name Skill Level value 20
+=	send	setoption name UCI_LimitStrength value false
+=	send	ucinewgame
+=	send	isready
+hear	readyok
+=	send	position fen 6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1
+=	send	go depth 5
+hear	info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+hear	info depth 1 seldepth 2 multipv 1 score mate 1 wdl 1000 0 0 nodes 55 nps 55000 hashfull 0 time 1 pv a1a8
+=	progress	4	two	0	0	6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1	1	1	2	mate white 1	exact	1000 0 0	55	55000	0	-	1	-	a1a8:Ra8#	a1a8
+hear	info depth 1 seldepth 3 multipv 2 score cp 369 wdl 1000 0 0 nodes 55 nps 55000 hashfull 0 time 1 pv a1a5
+=	progress	4	two	0	0	6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1	2	1	3	cp 369	exact	1000 0 0	55	55000	0	-	1	-	a1a5:Ra5	a1a5
+hear	info depth 1 seldepth 3 multipv 3 score cp 343 wdl 1000 0 0 nodes 55 nps 55000 hashfull 0 time 1 pv a1b1
+=	progress	4	two	0	0	6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1	3	1	3	cp 343	exact	1000 0 0	55	55000	0	-	1	-	a1b1:Rb1	a1b1
+hear	info depth 2 seldepth 2 multipv 1 score mate 1 wdl 1000 0 0 nodes 165 nps 165000 hashfull 0 time 1 pv a1a8
+=	progress	4	two	0	0	6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1	1	2	2	mate white 1	exact	1000 0 0	165	165000	0	-	1	-	a1a8:Ra8#	a1a8
+hear	info depth 2 seldepth 3 multipv 2 score cp 365 wdl 1000 0 0 nodes 165 nps 165000 hashfull 0 time 1 pv e1e2
+=	progress	4	two	0	0	6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1	2	2	3	cp 365	exact	1000 0 0	165	165000	0	-	1	-	e1e2:Ke2	e1e2
+hear	info depth 2 seldepth 3 multipv 3 score cp 356 wdl 1000 0 0 nodes 165 nps 165000 hashfull 0 time 1 pv a1a5 g7g6
+=	progress	4	two	0	0	6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1	3	2	3	cp 356	exact	1000 0 0	165	165000	0	-	1	-	a1a5:Ra5 g7g6:g6	a1a5 g7g6
+hear	info depth 3 seldepth 2 multipv 1 score mate 1 wdl 1000 0 0 nodes 532 nps 532000 hashfull 0 time 1 pv a1a8
+=	progress	4	two	0	0	6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1	1	3	2	mate white 1	exact	1000 0 0	532	532000	0	-	1	-	a1a8:Ra8#	a1a8
+hear	info depth 3 seldepth 5 multipv 2 score cp 375 wdl 1000 0 0 nodes 532 nps 532000 hashfull 0 time 1 pv e1d2 g7g5 d2e3 g8g7
+=	progress	4	two	0	0	6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1	2	3	5	cp 375	exact	1000 0 0	532	532000	0	-	1	-	e1d2:Kd2 g7g5:g5 d2e3:Ke3 g8g7:Kg7	e1d2 g7g5 d2e3 g8g7
+hear	info depth 3 seldepth 5 multipv 3 score cp 359 wdl 1000 0 0 nodes 532 nps 532000 hashfull 0 time 1 pv e1e2 g7g5 a1f1
+=	progress	4	two	0	0	6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1	3	3	5	cp 359	exact	1000 0 0	532	532000	0	-	1	-	e1e2:Ke2 g7g5:g5 a1f1:Rf1	e1e2 g7g5 a1f1
+hear	info depth 4 seldepth 2 multipv 1 score mate 1 wdl 1000 0 0 nodes 805 nps 805000 hashfull 0 time 1 pv a1a8
+=	progress	4	two	0	0	6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1	1	4	2	mate white 1	exact	1000 0 0	805	805000	0	-	1	-	a1a8:Ra8#	a1a8
+hear	info depth 4 seldepth 7 multipv 2 score cp 359 wdl 1000 0 0 nodes 805 nps 805000 hashfull 0 time 1 pv e1e2
+=	progress	4	two	0	0	6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1	2	4	7	cp 359	exact	1000 0 0	805	805000	0	-	1	-	e1e2:Ke2	e1e2
+hear	info depth 4 seldepth 7 multipv 3 score cp 338 wdl 1000 0 0 nodes 805 nps 805000 hashfull 0 time 1 pv e1d2 g7g6 d2e3 h7h5 e3d4 g8h7
+=	progress	4	two	0	0	6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1	3	4	7	cp 338	exact	1000 0 0	805	805000	0	-	1	-	e1d2:Kd2 g7g6:g6 d2e3:Ke3 h7h5:h5 e3d4:Kd4 g8h7:Kh7	e1d2 g7g6 d2e3 h7h5 e3d4 g8h7
+hear	info depth 5 seldepth 2 multipv 1 score mate 1 wdl 1000 0 0 nodes 1029 nps 1029000 hashfull 0 time 1 pv a1a8
+=	progress	4	two	0	0	6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1	1	5	2	mate white 1	exact	1000 0 0	1029	1029000	0	-	1	-	a1a8:Ra8#	a1a8
+hear	info depth 5 seldepth 6 multipv 2 score cp 371 wdl 1000 0 0 nodes 1029 nps 1029000 hashfull 0 time 1 pv e1e2 g7g5 e2e3 g8g7 e3d4
+=	progress	4	two	0	0	6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1	2	5	6	cp 371	exact	1000 0 0	1029	1029000	0	-	1	-	e1e2:Ke2 g7g5:g5 e2e3:Ke3 g8g7:Kg7 e3d4:Kd4	e1e2 g7g5 e2e3 g8g7 e3d4
+hear	info depth 5 seldepth 6 multipv 3 score cp 371 wdl 1000 0 0 nodes 1029 nps 1029000 hashfull 0 time 1 pv e1d2 g7g5 d2e3 g8g7 e3d4
+=	progress	4	two	0	0	6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1	3	5	6	cp 371	exact	1000 0 0	1029	1029000	0	-	1	-	e1d2:Kd2 g7g5:g5 d2e3:Ke3 g8g7:Kg7 e3d4:Kd4	e1d2 g7g5 d2e3 g8g7 e3d4
+hear	bestmove a1a8
+=	answered	4	two	0	0	6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1	found	Stockfish 19 WASM	5	2	mate white 1	exact	1000 0 0	1029	1029000	0	-	1	a1a8 Ra8# r - normal	a1a8:Ra8#	a1a8
+do	ask	game=three	fen=R5k1/5ppp/8/8/8/8/8/4K3 b - - 1 1	depth=6	wdl=true	lines=3
+=	asked	5
+=	answered	5	three	0	0	R5k1/5ppp/8/8/8/8/8/4K3 b - - 1 1	over	checkmate white	mate white 0
+
+session	a-session-with-requests-taken-back
+do	start
+=	send	uci
+hear	Stockfish 19 WASM by the Stockfish developers (see AUTHORS file)
+hear	id name Stockfish 19 WASM
+hear	id author the Stockfish developers (see AUTHORS file)
+hear	option name Threads type spin default 1 min 1 max 1
+hear	option name Hash type spin default 16 min 1 max 33554432
+hear	option name Clear Hash type button
+hear	option name Ponder type check default false
+hear	option name MultiPV type spin default 1 min 1 max 256
+hear	option name Skill Level type spin default 20 min 0 max 20
+hear	option name Move Overhead type spin default 10 min 0 max 5000
+hear	option name nodestime type spin default 0 min 0 max 10000
+hear	option name UCI_Chess960 type check default false
+hear	option name UCI_LimitStrength type check default false
+hear	option name UCI_Elo type spin default 1320 min 1320 max 3190
+hear	option name UCI_ShowWDL type check default false
+hear	option name EvalFile type string default nn-1a298aa575a0.nnue
+hear	uciok
+=	named	Stockfish 19 WASM	the Stockfish developers (see AUTHORS file)	Threads spin 1 1 1 | Hash spin 16 1 33554432 | Clear Hash button | Ponder check false | MultiPV spin 1 1 256 | Skill Level spin 20 0 20 | Move Overhead spin 10 0 5000 | nodestime spin 0 0 10000 | UCI_Chess960 check false | UCI_LimitStrength check false | UCI_Elo spin 1320 1320 3190 | UCI_ShowWDL check false | EvalFile text nn-1a298aa575a0.nnue
+do	ask	game=one	fen=r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1	movetime=3000
+=	asked	1
+=	send	setoption name UCI_Chess960 value true
+=	send	setoption name Threads value 1
+=	send	setoption name Hash value 16
+=	send	setoption name MultiPV value 1
+=	send	setoption name UCI_ShowWDL value false
+=	send	setoption name Skill Level value 20
+=	send	setoption name UCI_LimitStrength value false
+=	send	ucinewgame
+=	send	isready
+hear	readyok
+=	send	position fen r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1
+=	send	go movetime 3000
+hear	info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+hear	info depth 1 seldepth 8 multipv 1 score cp -139 nodes 119 nps 39666 hashfull 0 time 3 pv e2a6 b4c3 d2c3 e6d5
+=	progress	1	one	0	0	r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1	1	1	8	cp -139	exact	-	119	39666	0	-	3	-	e2a6:Bxa6 b4c3:bxc3 d2c3:Bxc3 e6d5:exd5	e2a6 b4c3 d2c3 e6d5
+hear	info depth 2 seldepth 8 multipv 1 score cp -96 nodes 184 nps 46000 hashfull 0 time 4 pv e2a6 h3g2
+=	progress	1	one	0	0	r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1	1	2	8	cp -96	exact	-	184	46000	0	-	4	-	e2a6:Bxa6 h3g2:hxg2	e2a6 h3g2
+hear	info depth 3 seldepth 8 multipv 1 score cp -109 nodes 283 nps 70750 hashfull 0 time 4 pv e2a6 h3g2 f3g2 b4c3 d2c3 e6d5
+=	progress	1	one	0	0	r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1	1	3	8	cp -109	exact	-	283	70750	0	-	4	-	e2a6:Bxa6 h3g2:hxg2 f3g2:Qxg2 b4c3:bxc3 d2c3:Bxc3 e6d5:exd5	e2a6 h3g2 f3g2 b4c3 d2c3 e6d5
+hear	info depth 4 seldepth 8 multipv 1 score cp -109 nodes 356 nps 89000 hashfull 0 time 4 pv e2a6 h3g2 f3g2 b4c3 d2c3 e6d5
+=	progress	1	one	0	0	r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1	1	4	8	cp -109	exact	-	356	89000	0	-	4	-	e2a6:Bxa6 h3g2:hxg2 f3g2:Qxg2 b4c3:bxc3 d2c3:Bxc3 e6d5:exd5	e2a6 h3g2 f3g2 b4c3 d2c3 e6d5
+hear	info depth 5 seldepth 8 multipv 1 score cp -109 nodes 443 nps 110750 hashfull 0 time 4 pv e2a6 h3g2 f3g2 b4c3 d2c3 e6d5
+=	progress	1	one	0	0	r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1	1	5	8	cp -109	exact	-	443	110750	0	-	4	-	e2a6:Bxa6 h3g2:hxg2 f3g2:Qxg2 b4c3:bxc3 d2c3:Bxc3 e6d5:exd5	e2a6 h3g2 f3g2 b4c3 d2c3 e6d5
+hear	info depth 6 seldepth 8 multipv 1 score cp -109 nodes 513 nps 128250 hashfull 0 time 4 pv e2a6 h3g2 f3g2 b4c3 d2c3 e6d5
+=	progress	1	one	0	0	r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1	1	6	8	cp -109	exact	-	513	128250	0	-	4	-	e2a6:Bxa6 h3g2:hxg2 f3g2:Qxg2 b4c3:bxc3 d2c3:Bxc3 e6d5:exd5	e2a6 h3g2 f3g2 b4c3 d2c3 e6d5
+hear	info depth 7 seldepth 17 multipv 1 score cp -184 nodes 3009 nps 300900 hashfull 1 time 10 pv e2a6 b4c3 d2c3 e6d5 e5g4 h3g2 g4f6 g7f6
+=	progress	1	one	0	0	r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1	1	7	17	cp -184	exact	-	3009	300900	1	-	10	-	e2a6:Bxa6 b4c3:bxc3 d2c3:Bxc3 e6d5:exd5 e5g4:Ng4 h3g2:hxg2 g4f6:Nxf6+ g7f6:Bxf6	e2a6 b4c3 d2c3 e6d5 e5g4 h3g2 g4f6 g7f6
+hear	info depth 8 seldepth 17 multipv 1 score cp -172 nodes 3630 nps 330000 hashfull 1 time 11 pv e2a6 e6d5 c3d5 f6d5 e4d5 h3g2
+=	progress	1	one	0	0	r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1	1	8	17	cp -172	exact	-	3630	330000	1	-	11	-	e2a6:Bxa6 e6d5:exd5 c3d5:Nxd5 f6d5:Nfxd5 e4d5:exd5 h3g2:hxg2	e2a6 e6d5 c3d5 f6d5 e4d5 h3g2
+hear	info depth 9 seldepth 14 multipv 1 score cp -174 nodes 8922 nps 424857 hashfull 4 time 21 pv e2a6 h3g2 h1g1 e6d5 c3d5 f6d5 e5d3 h8h4
+=	progress	1	one	0	0	r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1	1	9	14	cp -174	exact	-	8922	424857	4	-	21	-	e2a6:Bxa6 h3g2:hxg2 h1g1:Rg1 e6d5:exd5 c3d5:Nxd5 f6d5:Nfxd5 e5d3:Nd3 h8h4:Rh4	e2a6 h3g2 h1g1 e6d5 c3d5 f6d5 e5d3 h8h4
+hear	info depth 10 seldepth 16 multipv 1 score cp -188 nodes 13120 nps 504615 hashfull 6 time 26 pv e2a6 h3g2 h1g1 e6d5 c3d5 b6d5 e1a1 e7e5 e4d5 f6e4 d1e1 e5b2 c1d1 b2b1 d2c1
+=	progress	1	one	0	0	r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1	1	10	16	cp -188	exact	-	13120	504615	6	-	26	-	e2a6:Bxa6 h3g2:hxg2 h1g1:Rg1 e6d5:exd5 c3d5:Nxd5 b6d5:Nbxd5 e1a1:O-O-O e7e5:Qxe5 e4d5:exd5 f6e4:Ne4 d1e1:Rde1 e5b2:Qxb2+ c1d1:Kd1 b2b1:Qb1+ d2c1:Bc1	e2a6 h3g2 h1g1 e6d5 c3d5 b6d5 e1a1 e7e5 e4d5 f6e4 d1e1 e5b2 c1d1 b2b1 d2c1
+hear	info depth 11 seldepth 16 multipv 1 score cp -188 nodes 13402 nps 515461 hashfull 6 time 26 pv e2a6 h3g2 h1g1 e6d5 c3d5 b6d5 e1a1 e7e5 e4d5 f6e4 d1e1 e5b2 c1d1 b2b1 d2c1
+=	progress	1	one	0	0	r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1	1	11	16	cp -188	exact	-	13402	515461	6	-	26	-	e2a6:Bxa6 h3g2:hxg2 h1g1:Rg1 e6d5:exd5 c3d5:Nxd5 b6d5:Nbxd5 e1a1:O-O-O e7e5:Qxe5 e4d5:exd5 f6e4:Ne4 d1e1:Rde1 e5b2:Qxb2+ c1d1:Kd1 b2b1:Qb1+ d2c1:Bc1	e2a6 h3g2 h1g1 e6d5 c3d5 b6d5 e1a1 e7e5 e4d5 f6e4 d1e1 e5b2 c1d1 b2b1 d2c1
+hear	info depth 12 seldepth 28 multipv 1 score cp -196 nodes 49328 nps 657706 hashfull 18 time 75 pv d5e6 a6e2 c3e2 e7e6 d2f4 h8h5 e5d3 e6e4 f3e4 f6e4 e1h1
+=	progress	1	one	0	0	r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1	1	12	28	cp -196	exact	-	49328	657706	18	-	75	-	d5e6:dxe6 a6e2:Bxe2 c3e2:Nxe2 e7e6:Qxe6 d2f4:Bf4 h8h5:Rh5 e5d3:Nd3 e6e4:Qxe4 f3e4:Qxe4+ f6e4:Nxe4 e1h1:O-O	d5e6 a6e2 c3e2 e7e6 d2f4 h8h5 e5d3 e6e4 f3e4 f6e4 e1h1
+hear	info depth 13 seldepth 27 multipv 1 score cp -217 nodes 119236 nps 759464 hashfull 41 time 157 pv d5e6 a6e2 c3e2 e7e6 d2f4 h3g2 f3g2 h8h4 e5d3 f6e4 e1h1
+=	progress	1	one	0	0	r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1	1	13	27	cp -217	exact	-	119236	759464	41	-	157	-	d5e6:dxe6 a6e2:Bxe2 c3e2:Nxe2 e7e6:Qxe6 d2f4:Bf4 h3g2:hxg2 f3g2:Qxg2 h8h4:Rh4 e5d3:Nd3 f6e4:Nxe4 e1h1:O-O	d5e6 a6e2 c3e2 e7e6 d2f4 h3g2 f3g2 h8h4 e5d3 f6e4 e1h1
+hear	info depth 14 seldepth 30 multipv 1 score cp -244 nodes 158554 nps 784920 hashfull 56 time 202 pv d5e6 a6e2 c3e2 e7e6 d2f4 h3g2 f3g2 d7d6 e5d3 e6e4 g2e4 f6e4 f2f3 e4f6 d3b4 f6h5 e1a1
+=	progress	1	one	0	0	r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1	1	14	30	cp -244	exact	-	158554	784920	56	-	202	-	d5e6:dxe6 a6e2:Bxe2 c3e2:Nxe2 e7e6:Qxe6 d2f4:Bf4 h3g2:hxg2 f3g2:Qxg2 d7d6:d6 e5d3:Nd3 e6e4:Qxe4 g2e4:Qxe4+ f6e4:Nxe4 f2f3:f3 e4f6:Nf6 d3b4:Nxb4 f6h5:Nh5 e1a1:O-O-O	d5e6 a6e2 c3e2 e7e6 d2f4 h3g2 f3g2 d7d6 e5d3 e6e4 g2e4 f6e4 f2f3 e4f6 d3b4 f6h5 e1a1
+hear	info depth 15 seldepth 26 multipv 1 score cp -226 nodes 186254 nps 789211 hashfull 62 time 236 pv d5e6 a6e2 c3e2 e7e6 d2f4 h8h5 e5d3 e6e4 f3e4 f6e4 e1h1 e8a8 e2g3 e4g3 h2g3 d7d6 g3g4
+=	progress	1	one	0	0	r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1	1	15	26	cp -226	exact	-	186254	789211	62	-	236	-	d5e6:dxe6 a6e2:Bxe2 c3e2:Nxe2 e7e6:Qxe6 d2f4:Bf4 h8h5:Rh5 e5d3:Nd3 e6e4:Qxe4 f3e4:Qxe4+ f6e4:Nxe4 e1h1:O-O e8a8:O-O-O e2g3:Ng3 e4g3:Nxg3 h2g3:hxg3 d7d6:d6 g3g4:g4	d5e6 a6e2 c3e2 e7e6 d2f4 h8h5 e5d3 e6e4 f3e4 f6e4 e1h1 e8a8 e2g3 e4g3 h2g3 d7d6 g3g4
+do	ask	game=one	fen=r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1	moves=e2a6	depth=6
+=	asked	2
+do	cancel	ask=1
+=	answered	1	one	0	0	r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1	cancelled
+=	send	stop
+hear	info depth 16 seldepth 26 multipv 1 score cp -218 lowerbound nodes 245147 nps 778244 hashfull 83 time 315 pv d5e6 a6e2
+hear	bestmove d5e6 ponder a6e2
+=	send	position fen r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1 moves e2a6
+=	send	go depth 6
+hear	info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+hear	info depth 1 seldepth 7 multipv 1 score cp 222 nodes 84 nps 84000 hashfull 0 time 1 pv h3g2
+=	progress	2	one	1	1	r3k2r/p1ppqpb1/Bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPB1PPP/R3K2R b HAha - 0 1	1	1	7	cp -222	exact	-	84	84000	0	-	1	-	h3g2:hxg2	h3g2
+hear	info depth 2 seldepth 3 multipv 1 score cp 222 nodes 134 nps 134000 hashfull 0 time 1 pv h3g2 f3g2
+=	progress	2	one	1	1	r3k2r/p1ppqpb1/Bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPB1PPP/R3K2R b HAha - 0 1	1	2	3	cp -222	exact	-	134	134000	0	-	1	-	h3g2:hxg2 f3g2:Qxg2	h3g2 f3g2
+hear	info depth 3 seldepth 5 multipv 1 score cp 222 nodes 182 nps 182000 hashfull 0 time 1 pv h3g2 f3g2 b4c3
+=	progress	2	one	1	1	r3k2r/p1ppqpb1/Bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPB1PPP/R3K2R b HAha - 0 1	1	3	5	cp -222	exact	-	182	182000	0	-	1	-	h3g2:hxg2 f3g2:Qxg2 b4c3:bxc3	h3g2 f3g2 b4c3
+hear	info depth 4 seldepth 6 multipv 1 score cp 222 nodes 236 nps 236000 hashfull 0 time 1 pv h3g2 f3g2 b4c3 d2c3
+=	progress	2	one	1	1	r3k2r/p1ppqpb1/Bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPB1PPP/R3K2R b HAha - 0 1	1	4	6	cp -222	exact	-	236	236000	0	-	1	-	h3g2:hxg2 f3g2:Qxg2 b4c3:bxc3 d2c3:Bxc3	h3g2 f3g2 b4c3 d2c3
+hear	info depth 5 seldepth 7 multipv 1 score cp 222 nodes 295 nps 295000 hashfull 0 time 1 pv h3g2 f3g2 b4c3 d2c3 e6d5
+=	progress	2	one	1	1	r3k2r/p1ppqpb1/Bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPB1PPP/R3K2R b HAha - 0 1	1	5	7	cp -222	exact	-	295	295000	0	-	1	-	h3g2:hxg2 f3g2:Qxg2 b4c3:bxc3 d2c3:Bxc3 e6d5:exd5	h3g2 f3g2 b4c3 d2c3 e6d5
+hear	info depth 6 seldepth 8 multipv 1 score cp 237 nodes 1388 nps 694000 hashfull 0 time 2 pv h3g2 h1g1
+=	progress	2	one	1	1	r3k2r/p1ppqpb1/Bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPB1PPP/R3K2R b HAha - 0 1	1	6	8	cp -237	exact	-	1388	694000	0	-	2	-	h3g2:hxg2 h1g1:Rg1	h3g2 h1g1
+hear	bestmove h3g2 ponder h1g1
+=	answered	2	one	1	1	r3k2r/p1ppqpb1/Bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPB1PPP/R3K2R b HAha - 0 1	found	Stockfish 19 WASM	6	8	cp -237	exact	-	1388	694000	0	-	2	h3g2 hxg2 p p normal	h3g2:hxg2 h1g1:Rg1	h3g2 h1g1
+do	ask	game=two	fen=rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1	depth=4
+=	asked	3
+=	send	ucinewgame
+=	send	isready
+do	cancel	ask=3
+=	answered	3	two	0	0	rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1	cancelled
+do	ask	game=two	fen=rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1	moves=f1g3	depth=4
+=	asked	4
+hear	readyok
+=	send	position fen rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1 moves f1g3
+=	send	go depth 4
+hear	info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+hear	info depth 1 seldepth 2 multipv 1 score cp 43 nodes 20 nps 20000 hashfull 0 time 1 pv h7h5
+=	progress	4	two	1	1	rnqbbnkr/pppppppp/8/8/8/6N1/PPPPPPPP/RNQBB1KR b HAha - 1 1	1	1	2	cp -43	exact	-	20	20000	0	-	1	-	h7h5:h5	h7h5
+hear	info depth 2 seldepth 3 multipv 1 score cp 70 nodes 47 nps 47000 hashfull 0 time 1 pv h7h5
+=	progress	4	two	1	1	rnqbbnkr/pppppppp/8/8/8/6N1/PPPPPPPP/RNQBB1KR b HAha - 1 1	1	2	3	cp -70	exact	-	47	47000	0	-	1	-	h7h5:h5	h7h5
+hear	info depth 3 seldepth 4 multipv 1 score cp 38 nodes 811 nps 811000 hashfull 0 time 1 pv h7h5 h2h4 d7d6
+=	progress	4	two	1	1	rnqbbnkr/pppppppp/8/8/8/6N1/PPPPPPPP/RNQBB1KR b HAha - 1 1	1	3	4	cp -38	exact	-	811	811000	0	-	1	-	h7h5:h5 h2h4:h4 d7d6:d6	h7h5 h2h4 d7d6
+hear	info depth 4 seldepth 5 multipv 1 score cp 26 nodes 1298 nps 649000 hashfull 0 time 2 pv h7h5 h2h4 d7d6 d2d3
+=	progress	4	two	1	1	rnqbbnkr/pppppppp/8/8/8/6N1/PPPPPPPP/RNQBB1KR b HAha - 1 1	1	4	5	cp -26	exact	-	1298	649000	0	-	2	-	h7h5:h5 h2h4:h4 d7d6:d6 d2d3:d3	h7h5 h2h4 d7d6 d2d3
+hear	bestmove h7h5 ponder h2h4
+=	answered	4	two	1	1	rnqbbnkr/pppppppp/8/8/8/6N1/PPPPPPPP/RNQBB1KR b HAha - 1 1	found	Stockfish 19 WASM	4	5	cp -26	exact	-	1298	649000	0	-	2	h7h5 h5 p - normal	h7h5:h5 h2h4:h4 d7d6:d6 d2d3:d3	h7h5 h2h4 d7d6 d2d3
+do	ask	game=two	fen=rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1	moves=f1g3 f8g6	movetime=600
+=	asked	5
+=	send	position fen rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1 moves f1g3 f8g6
+=	send	go movetime 600
+hear	info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+hear	info depth 1 seldepth 3 multipv 1 score cp 65 nodes 24 nps 24000 hashfull 0 time 1 pv h2h4
+=	progress	5	two	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	1	3	cp 65	exact	-	24	24000	0	-	1	-	h2h4:h4	h2h4
+hear	info depth 2 seldepth 6 multipv 1 score cp 35 nodes 490 nps 490000 hashfull 0 time 1 pv e2e3
+=	progress	5	two	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	2	6	cp 35	exact	-	490	490000	0	-	1	-	e2e3:e3	e2e3
+hear	info depth 3 seldepth 8 multipv 1 score cp 37 nodes 882 nps 882000 hashfull 0 time 1 pv h2h4 h7h5 c2c4 c7c5 e2e3 e7e6
+=	progress	5	two	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	3	8	cp 37	exact	-	882	882000	0	-	1	-	h2h4:h4 h7h5:h5 c2c4:c4 c7c5:c5 e2e3:e3 e7e6:e6	h2h4 h7h5 c2c4 c7c5 e2e3 e7e6
+hear	info depth 4 seldepth 8 multipv 1 score cp 36 nodes 965 nps 965000 hashfull 0 time 1 pv h2h4 h7h5 c2c4 c7c5 e2e3 e7e6
+=	progress	5	two	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	4	8	cp 36	exact	-	965	965000	0	-	1	-	h2h4:h4 h7h5:h5 c2c4:c4 c7c5:c5 e2e3:e3 e7e6:e6	h2h4 h7h5 c2c4 c7c5 e2e3 e7e6
+hear	info depth 5 seldepth 6 multipv 1 score cp 36 nodes 1022 nps 1022000 hashfull 0 time 1 pv h2h4 h7h5 c2c4 c7c5 e2e3
+=	progress	5	two	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	5	6	cp 36	exact	-	1022	1022000	0	-	1	-	h2h4:h4 h7h5:h5 c2c4:c4 c7c5:c5 e2e3:e3	h2h4 h7h5 c2c4 c7c5 e2e3
+hear	info depth 6 seldepth 8 multipv 1 score cp 36 nodes 1092 nps 1092000 hashfull 0 time 1 pv h2h4 h7h5 c2c4 c7c5 e2e3 e7e6
+=	progress	5	two	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	6	8	cp 36	exact	-	1092	1092000	0	-	1	-	h2h4:h4 h7h5:h5 c2c4:c4 c7c5:c5 e2e3:e3 e7e6:e6	h2h4 h7h5 c2c4 c7c5 e2e3 e7e6
+hear	info depth 7 seldepth 11 multipv 1 score cp 47 nodes 2247 nps 1123500 hashfull 0 time 2 pv h2h4 h7h5 d2d4 d7d6 e2e4 e7e6 d1h5 d8h4 h5g6 f7g6
+=	progress	5	two	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	7	11	cp 47	exact	-	2247	1123500	0	-	2	-	h2h4:h4 h7h5:h5 d2d4:d4 d7d6:d6 e2e4:e4 e7e6:e6 d1h5:Bxh5 d8h4:Bxh4 h5g6:Bxg6 f7g6:fxg6	h2h4 h7h5 d2d4 d7d6 e2e4 e7e6 d1h5 d8h4 h5g6 f7g6
+hear	info depth 8 seldepth 16 multipv 1 score cp 34 nodes 6742 nps 963142 hashfull 2 time 7 pv h2h4 h7h5 d2d4 d7d6
+=	progress	5	two	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	8	16	cp 34	exact	-	6742	963142	2	-	7	-	h2h4:h4 h7h5:h5 d2d4:d4 d7d6:d6	h2h4 h7h5 d2d4 d7d6
+hear	info depth 9 seldepth 16 multipv 1 score cp 34 nodes 9880 nps 988000 hashfull 3 time 10 pv h2h4 h7h5 e2e3 e7e6 d1h5 g6h4 d2d4 d7d5
+=	progress	5	two	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	9	16	cp 34	exact	-	9880	988000	3	-	10	-	h2h4:h4 h7h5:h5 e2e3:e3 e7e6:e6 d1h5:Bxh5 g6h4:Nxh4 d2d4:d4 d7d5:d5	h2h4 h7h5 e2e3 e7e6 d1h5 g6h4 d2d4 d7d5
+hear	info depth 10 seldepth 14 multipv 1 score cp 41 nodes 12293 nps 945615 hashfull 3 time 13 pv e2e3 e7e6 d2d4 c7c5 d4d5 e6d5 b1c3 c8c6
+=	progress	5	two	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	10	14	cp 41	exact	-	12293	945615	3	-	13	-	e2e3:e3 e7e6:e6 d2d4:d4 c7c5:c5 d4d5:d5 e6d5:exd5 b1c3:Nc3 c8c6:Qc6	e2e3 e7e6 d2d4 c7c5 d4d5 e6d5 b1c3 c8c6
+hear	info depth 11 seldepth 22 multipv 1 score cp 37 nodes 17297 nps 910368 hashfull 5 time 19 pv h2h4 h7h5 e2e3 e7e6 d2d4 d8h4 g3h5 c7c5 d4d5 e6d5 b1c3
+=	progress	5	two	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	11	22	cp 37	exact	-	17297	910368	5	-	19	-	h2h4:h4 h7h5:h5 e2e3:e3 e7e6:e6 d2d4:d4 d8h4:Bxh4 g3h5:Nxh5 c7c5:c5 d4d5:d5 e6d5:exd5 b1c3:Nc3	h2h4 h7h5 e2e3 e7e6 d2d4 d8h4 g3h5 c7c5 d4d5 e6d5 b1c3
+hear	info depth 12 seldepth 23 multipv 1 score cp 39 nodes 29859 nps 904818 hashfull 9 time 33 pv h2h4 h7h5 e2e3 e7e6 d2d4 c7c5 d1h5 d7d5 h5g6 f7g6 b1d2 h8h4 h1h4 d8h4 d2f3 h4f6 c2c4 c5d4 c4d5
+=	progress	5	two	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	12	23	cp 39	exact	-	29859	904818	9	-	33	-	h2h4:h4 h7h5:h5 e2e3:e3 e7e6:e6 d2d4:d4 c7c5:c5 d1h5:Bxh5 d7d5:d5 h5g6:Bxg6 f7g6:fxg6 b1d2:Nd2 h8h4:Rxh4 h1h4:Rxh4 d8h4:Bxh4 d2f3:Nf3 h4f6:Bf6 c2c4:c4 c5d4:cxd4 c4d5:cxd5	h2h4 h7h5 e2e3 e7e6 d2d4 c7c5 d1h5 d7d5 h5g6 f7g6 b1d2 h8h4 h1h4 d8h4 d2f3 h4f6 c2c4 c5d4 c4d5
+hear	info depth 13 seldepth 21 multipv 1 score cp 34 nodes 39766 nps 903772 hashfull 12 time 44 pv h2h4 h7h5 e2e3 e7e6 d2d4 c7c5 d1h5 c5d4 e3d4 g6h4 d4d5 e6d5 e1c3
+=	progress	5	two	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	13	21	cp 34	exact	-	39766	903772	12	-	44	-	h2h4:h4 h7h5:h5 e2e3:e3 e7e6:e6 d2d4:d4 c7c5:c5 d1h5:Bxh5 c5d4:cxd4 e3d4:exd4 g6h4:Nxh4 d4d5:d5 e6d5:exd5 e1c3:Bc3	h2h4 h7h5 e2e3 e7e6 d2d4 c7c5 d1h5 c5d4 e3d4 g6h4 d4d5 e6d5 e1c3
+hear	info depth 14 seldepth 27 multipv 1 score cp 35 nodes 61162 nps 873742 hashfull 23 time 70 pv h2h4 h7h5 e2e3 e7e6 c2c4 d8h4 g3h5 c7c5 b1c3 d7d6 d1e2 h4e7 c1d1 b8c6
+=	progress	5	two	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	14	27	cp 35	exact	-	61162	873742	23	-	70	-	h2h4:h4 h7h5:h5 e2e3:e3 e7e6:e6 c2c4:c4 d8h4:Bxh4 g3h5:Nxh5 c7c5:c5 b1c3:Nc3 d7d6:d6 d1e2:Be2 h4e7:Be7 c1d1:Qd1 b8c6:Nc6	h2h4 h7h5 e2e3 e7e6 c2c4 d8h4 g3h5 c7c5 b1c3 d7d6 d1e2 h4e7 c1d1 b8c6
+hear	info depth 15 seldepth 22 multipv 1 score cp 36 nodes 85054 nps 876845 hashfull 31 time 97 pv h2h4 h7h5 e2e3 e7e6 c2c4 d8h4 g3h5 c7c5 c1c3 h8h7 d2d4 c5d4 e3d4 c8d8 d4d5
+=	progress	5	two	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	15	22	cp 36	exact	-	85054	876845	31	-	97	-	h2h4:h4 h7h5:h5 e2e3:e3 e7e6:e6 c2c4:c4 d8h4:Bxh4 g3h5:Nxh5 c7c5:c5 c1c3:Qc3 h8h7:Rh7 d2d4:d4 c5d4:cxd4 e3d4:exd4 c8d8:Qd8 d4d5:d5	h2h4 h7h5 e2e3 e7e6 c2c4 d8h4 g3h5 c7c5 c1c3 h8h7 d2d4 c5d4 e3d4 c8d8 d4d5
+do	ask	game=two	fen=rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1	moves=f1g3 f8g6 d2d4	depth=3
+=	asked	6
+do	cancel	ask=6
+=	answered	6	two	3	3	rnqbb1kr/pppppppp/6n1/8/3P4/6N1/PPP1PPPP/RNQBB1KR b HAha - 0 2	cancelled
+hear	info depth 16 seldepth 24 multipv 1 score cp 34 nodes 104541 nps 863975 hashfull 37 time 121 pv h2h4 h7h5 e2e3 e7e6 c2c4 d7d6 d2d4 g6h4 e1c3 f7f5 b1d2
+=	progress	5	two	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	16	24	cp 34	exact	-	104541	863975	37	-	121	-	h2h4:h4 h7h5:h5 e2e3:e3 e7e6:e6 c2c4:c4 d7d6:d6 d2d4:d4 g6h4:Nxh4 e1c3:Bc3 f7f5:f5 b1d2:Nd2	h2h4 h7h5 e2e3 e7e6 c2c4 d7d6 d2d4 g6h4 e1c3 f7f5 b1d2
+hear	info depth 17 seldepth 27 multipv 1 score cp 30 nodes 245314 nps 817713 hashfull 87 time 300 pv h2h4 h7h5 e2e3 e7e6 d1h5 g6h4 d2d4 h4f5 g3f5 e6f5 c2c4 d7d6 c1c2 b8d7 h5f3
+=	progress	5	two	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	17	27	cp 30	exact	-	245314	817713	87	-	300	-	h2h4:h4 h7h5:h5 e2e3:e3 e7e6:e6 d1h5:Bxh5 g6h4:Nxh4 d2d4:d4 h4f5:Nf5 g3f5:Nxf5 e6f5:exf5 c2c4:c4 d7d6:d6 c1c2:Qc2 b8d7:Nd7 h5f3:Bf3	h2h4 h7h5 e2e3 e7e6 d1h5 g6h4 d2d4 h4f5 g3f5 e6f5 c2c4 d7d6 c1c2 b8d7 h5f3
+hear	info depth 18 seldepth 34 multipv 1 score cp 38 nodes 449482 nps 809877 hashfull 158 time 555 pv h2h4 h7h5 d2d4 d7d6 b1d2 e7e6 d2f3 c7c5 c2c3 e8c6 f3g5
+=	progress	5	two	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	18	34	cp 38	exact	-	449482	809877	158	-	555	-	h2h4:h4 h7h5:h5 d2d4:d4 d7d6:d6 b1d2:Nd2 e7e6:e6 d2f3:Nf3 c7c5:c5 c2c3:c3 e8c6:Bc6 f3g5:Ng5	h2h4 h7h5 d2d4 d7d6 b1d2 e7e6 d2f3 c7c5 c2c3 e8c6 f3g5
+hear	info depth 19 seldepth 26 multipv 1 score cp 32 upperbound nodes 479449 nps 799081 hashfull 168 time 600 pv h2h4 h7h5
+=	progress	5	two	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	19	26	cp 32	upper	-	479449	799081	168	-	600	-	h2h4:h4 h7h5:h5	h2h4 h7h5
+hear	bestmove h2h4 ponder h7h5
+=	answered	5	two	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	found	Stockfish 19 WASM	18	34	cp 38	exact	-	449482	809877	158	-	555	h2h4 h4 p - normal	h2h4:h4 h7h5:h5 d2d4:d4 d7d6:d6 b1d2:Nd2 e7e6:e6 d2f3:Nf3 c7c5:c5 c2c3:c3 e8c6:Bc6 f3g5:Ng5	h2h4 h7h5 d2d4 d7d6 b1d2 e7e6 d2f3 c7c5 c2c3 e8c6 f3g5
+
+session	a-session-whose-engine-ends
+do	start
+=	send	uci
+hear	Stockfish 19 WASM by the Stockfish developers (see AUTHORS file)
+hear	id name Stockfish 19 WASM
+hear	id author the Stockfish developers (see AUTHORS file)
+hear	option name Threads type spin default 1 min 1 max 1
+hear	option name Hash type spin default 16 min 1 max 33554432
+hear	option name Clear Hash type button
+hear	option name Ponder type check default false
+hear	option name MultiPV type spin default 1 min 1 max 256
+hear	option name Skill Level type spin default 20 min 0 max 20
+hear	option name Move Overhead type spin default 10 min 0 max 5000
+hear	option name nodestime type spin default 0 min 0 max 10000
+hear	option name UCI_Chess960 type check default false
+hear	option name UCI_LimitStrength type check default false
+hear	option name UCI_Elo type spin default 1320 min 1320 max 3190
+hear	option name UCI_ShowWDL type check default false
+hear	option name EvalFile type string default nn-1a298aa575a0.nnue
+hear	uciok
+=	named	Stockfish 19 WASM	the Stockfish developers (see AUTHORS file)	Threads spin 1 1 1 | Hash spin 16 1 33554432 | Clear Hash button | Ponder check false | MultiPV spin 1 1 256 | Skill Level spin 20 0 20 | Move Overhead spin 10 0 5000 | nodestime spin 0 0 10000 | UCI_Chess960 check false | UCI_LimitStrength check false | UCI_Elo spin 1320 1320 3190 | UCI_ShowWDL check false | EvalFile text nn-1a298aa575a0.nnue
+do	ask	game=one	fen=r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1	movetime=3000
+=	asked	1
+=	send	setoption name UCI_Chess960 value true
+=	send	setoption name Threads value 1
+=	send	setoption name Hash value 16
+=	send	setoption name MultiPV value 1
+=	send	setoption name UCI_ShowWDL value false
+=	send	setoption name Skill Level value 20
+=	send	setoption name UCI_LimitStrength value false
+=	send	ucinewgame
+=	send	isready
+hear	readyok
+=	send	position fen r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1
+=	send	go movetime 3000
+hear	info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+hear	info depth 1 seldepth 8 multipv 1 score cp -139 nodes 119 nps 29750 hashfull 0 time 4 pv e2a6 b4c3 d2c3 e6d5
+=	progress	1	one	0	0	r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1	1	1	8	cp -139	exact	-	119	29750	0	-	4	-	e2a6:Bxa6 b4c3:bxc3 d2c3:Bxc3 e6d5:exd5	e2a6 b4c3 d2c3 e6d5
+hear	info depth 2 seldepth 8 multipv 1 score cp -96 nodes 184 nps 36800 hashfull 0 time 5 pv e2a6 h3g2
+=	progress	1	one	0	0	r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1	1	2	8	cp -96	exact	-	184	36800	0	-	5	-	e2a6:Bxa6 h3g2:hxg2	e2a6 h3g2
+hear	info depth 3 seldepth 8 multipv 1 score cp -109 nodes 283 nps 56600 hashfull 0 time 5 pv e2a6 h3g2 f3g2 b4c3 d2c3 e6d5
+=	progress	1	one	0	0	r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1	1	3	8	cp -109	exact	-	283	56600	0	-	5	-	e2a6:Bxa6 h3g2:hxg2 f3g2:Qxg2 b4c3:bxc3 d2c3:Bxc3 e6d5:exd5	e2a6 h3g2 f3g2 b4c3 d2c3 e6d5
+hear	info depth 4 seldepth 8 multipv 1 score cp -109 nodes 356 nps 71200 hashfull 0 time 5 pv e2a6 h3g2 f3g2 b4c3 d2c3 e6d5
+=	progress	1	one	0	0	r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1	1	4	8	cp -109	exact	-	356	71200	0	-	5	-	e2a6:Bxa6 h3g2:hxg2 f3g2:Qxg2 b4c3:bxc3 d2c3:Bxc3 e6d5:exd5	e2a6 h3g2 f3g2 b4c3 d2c3 e6d5
+hear	info depth 5 seldepth 8 multipv 1 score cp -109 nodes 443 nps 88600 hashfull 0 time 5 pv e2a6 h3g2 f3g2 b4c3 d2c3 e6d5
+=	progress	1	one	0	0	r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1	1	5	8	cp -109	exact	-	443	88600	0	-	5	-	e2a6:Bxa6 h3g2:hxg2 f3g2:Qxg2 b4c3:bxc3 d2c3:Bxc3 e6d5:exd5	e2a6 h3g2 f3g2 b4c3 d2c3 e6d5
+hear	info depth 6 seldepth 8 multipv 1 score cp -109 nodes 513 nps 102600 hashfull 0 time 5 pv e2a6 h3g2 f3g2 b4c3 d2c3 e6d5
+=	progress	1	one	0	0	r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1	1	6	8	cp -109	exact	-	513	102600	0	-	5	-	e2a6:Bxa6 h3g2:hxg2 f3g2:Qxg2 b4c3:bxc3 d2c3:Bxc3 e6d5:exd5	e2a6 h3g2 f3g2 b4c3 d2c3 e6d5
+hear	info depth 7 seldepth 17 multipv 1 score cp -184 nodes 3009 nps 273545 hashfull 1 time 11 pv e2a6 b4c3 d2c3 e6d5 e5g4 h3g2 g4f6 g7f6
+=	progress	1	one	0	0	r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1	1	7	17	cp -184	exact	-	3009	273545	1	-	11	-	e2a6:Bxa6 b4c3:bxc3 d2c3:Bxc3 e6d5:exd5 e5g4:Ng4 h3g2:hxg2 g4f6:Nxf6+ g7f6:Bxf6	e2a6 b4c3 d2c3 e6d5 e5g4 h3g2 g4f6 g7f6
+hear	info depth 8 seldepth 17 multipv 1 score cp -172 nodes 3630 nps 302500 hashfull 1 time 12 pv e2a6 e6d5 c3d5 f6d5 e4d5 h3g2
+=	progress	1	one	0	0	r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1	1	8	17	cp -172	exact	-	3630	302500	1	-	12	-	e2a6:Bxa6 e6d5:exd5 c3d5:Nxd5 f6d5:Nfxd5 e4d5:exd5 h3g2:hxg2	e2a6 e6d5 c3d5 f6d5 e4d5 h3g2
+hear	info depth 9 seldepth 14 multipv 1 score cp -174 nodes 8922 nps 424857 hashfull 4 time 21 pv e2a6 h3g2 h1g1 e6d5 c3d5 f6d5 e5d3 h8h4
+=	progress	1	one	0	0	r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1	1	9	14	cp -174	exact	-	8922	424857	4	-	21	-	e2a6:Bxa6 h3g2:hxg2 h1g1:Rg1 e6d5:exd5 c3d5:Nxd5 f6d5:Nfxd5 e5d3:Nd3 h8h4:Rh4	e2a6 h3g2 h1g1 e6d5 c3d5 f6d5 e5d3 h8h4
+hear	info depth 10 seldepth 16 multipv 1 score cp -188 nodes 13120 nps 468571 hashfull 6 time 28 pv e2a6 h3g2 h1g1 e6d5 c3d5 b6d5 e1a1 e7e5 e4d5 f6e4 d1e1 e5b2 c1d1 b2b1 d2c1
+=	progress	1	one	0	0	r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1	1	10	16	cp -188	exact	-	13120	468571	6	-	28	-	e2a6:Bxa6 h3g2:hxg2 h1g1:Rg1 e6d5:exd5 c3d5:Nxd5 b6d5:Nbxd5 e1a1:O-O-O e7e5:Qxe5 e4d5:exd5 f6e4:Ne4 d1e1:Rde1 e5b2:Qxb2+ c1d1:Kd1 b2b1:Qb1+ d2c1:Bc1	e2a6 h3g2 h1g1 e6d5 c3d5 b6d5 e1a1 e7e5 e4d5 f6e4 d1e1 e5b2 c1d1 b2b1 d2c1
+hear	info depth 11 seldepth 16 multipv 1 score cp -188 nodes 13402 nps 478642 hashfull 6 time 28 pv e2a6 h3g2 h1g1 e6d5 c3d5 b6d5 e1a1 e7e5 e4d5 f6e4 d1e1 e5b2 c1d1 b2b1 d2c1
+=	progress	1	one	0	0	r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1	1	11	16	cp -188	exact	-	13402	478642	6	-	28	-	e2a6:Bxa6 h3g2:hxg2 h1g1:Rg1 e6d5:exd5 c3d5:Nxd5 b6d5:Nbxd5 e1a1:O-O-O e7e5:Qxe5 e4d5:exd5 f6e4:Ne4 d1e1:Rde1 e5b2:Qxb2+ c1d1:Kd1 b2b1:Qb1+ d2c1:Bc1	e2a6 h3g2 h1g1 e6d5 c3d5 b6d5 e1a1 e7e5 e4d5 f6e4 d1e1 e5b2 c1d1 b2b1 d2c1
+hear	info depth 12 seldepth 28 multipv 1 score cp -196 nodes 49328 nps 566988 hashfull 18 time 87 pv d5e6 a6e2 c3e2 e7e6 d2f4 h8h5 e5d3 e6e4 f3e4 f6e4 e1h1
+=	progress	1	one	0	0	r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1	1	12	28	cp -196	exact	-	49328	566988	18	-	87	-	d5e6:dxe6 a6e2:Bxe2 c3e2:Nxe2 e7e6:Qxe6 d2f4:Bf4 h8h5:Rh5 e5d3:Nd3 e6e4:Qxe4 f3e4:Qxe4+ f6e4:Nxe4 e1h1:O-O	d5e6 a6e2 c3e2 e7e6 d2f4 h8h5 e5d3 e6e4 f3e4 f6e4 e1h1
+hear	info depth 13 seldepth 27 multipv 1 score cp -217 nodes 119236 nps 644518 hashfull 41 time 185 pv d5e6 a6e2 c3e2 e7e6 d2f4 h3g2 f3g2 h8h4 e5d3 f6e4 e1h1
+=	progress	1	one	0	0	r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1	1	13	27	cp -217	exact	-	119236	644518	41	-	185	-	d5e6:dxe6 a6e2:Bxe2 c3e2:Nxe2 e7e6:Qxe6 d2f4:Bf4 h3g2:hxg2 f3g2:Qxg2 h8h4:Rh4 e5d3:Nd3 f6e4:Nxe4 e1h1:O-O	d5e6 a6e2 c3e2 e7e6 d2f4 h3g2 f3g2 h8h4 e5d3 f6e4 e1h1
+do	ask	game=one	fen=r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1	moves=e2a6	depth=6
+=	asked	2
+do	gone	reason=the engine ended
+=	answered	1	one	0	0	r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1	failed	gone the engine ended	the engine is gone: the engine ended
+=	answered	2	one	1	1	r3k2r/p1ppqpb1/Bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPB1PPP/R3K2R b HAha - 0 1	failed	gone the engine ended	the engine is gone: the engine ended
+
+session	a-session-with-several-limits
+do	start
+=	send	uci
+hear	Stockfish 19 WASM by the Stockfish developers (see AUTHORS file)
+hear	id name Stockfish 19 WASM
+hear	id author the Stockfish developers (see AUTHORS file)
+hear	option name Threads type spin default 1 min 1 max 1
+hear	option name Hash type spin default 16 min 1 max 33554432
+hear	option name Clear Hash type button
+hear	option name Ponder type check default false
+hear	option name MultiPV type spin default 1 min 1 max 256
+hear	option name Skill Level type spin default 20 min 0 max 20
+hear	option name Move Overhead type spin default 10 min 0 max 5000
+hear	option name nodestime type spin default 0 min 0 max 10000
+hear	option name UCI_Chess960 type check default false
+hear	option name UCI_LimitStrength type check default false
+hear	option name UCI_Elo type spin default 1320 min 1320 max 3190
+hear	option name UCI_ShowWDL type check default false
+hear	option name EvalFile type string default nn-1a298aa575a0.nnue
+hear	uciok
+=	named	Stockfish 19 WASM	the Stockfish developers (see AUTHORS file)	Threads spin 1 1 1 | Hash spin 16 1 33554432 | Clear Hash button | Ponder check false | MultiPV spin 1 1 256 | Skill Level spin 20 0 20 | Move Overhead spin 10 0 5000 | nodestime spin 0 0 10000 | UCI_Chess960 check false | UCI_LimitStrength check false | UCI_Elo spin 1320 1320 3190 | UCI_ShowWDL check false | EvalFile text nn-1a298aa575a0.nnue
+do	ask	game=one	fen=rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1	moves=f1g3 f8g6	depth=6	movetime=10000
+=	asked	1
+=	send	setoption name UCI_Chess960 value true
+=	send	setoption name Threads value 1
+=	send	setoption name Hash value 16
+=	send	setoption name MultiPV value 1
+=	send	setoption name UCI_ShowWDL value false
+=	send	setoption name Skill Level value 20
+=	send	setoption name UCI_LimitStrength value false
+=	send	ucinewgame
+=	send	isready
+hear	readyok
+=	send	position fen rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1 moves f1g3 f8g6
+=	send	go depth 6 movetime 10000
+hear	info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+hear	info depth 1 seldepth 2 multipv 1 score cp 79 nodes 22 nps 7333 hashfull 0 time 3 pv h2h4
+=	progress	1	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	1	2	cp 79	exact	-	22	7333	0	-	3	-	h2h4:h4	h2h4
+hear	info depth 2 seldepth 3 multipv 1 score cp 127 nodes 51 nps 17000 hashfull 0 time 3 pv h2h4
+=	progress	1	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	2	3	cp 127	exact	-	51	17000	0	-	3	-	h2h4:h4	h2h4
+hear	info depth 3 seldepth 9 multipv 1 score cp 49 nodes 756 nps 151200 hashfull 0 time 5 pv e2e3 c7c5 h2h4 h7h5 d1h5 e7e6 h5g6
+=	progress	1	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	3	9	cp 49	exact	-	756	151200	0	-	5	-	e2e3:e3 c7c5:c5 h2h4:h4 h7h5:h5 d1h5:Bxh5 e7e6:e6 h5g6:Bxg6	e2e3 c7c5 h2h4 h7h5 d1h5 e7e6 h5g6
+hear	info depth 4 seldepth 7 multipv 1 score cp 51 nodes 1183 nps 197166 hashfull 0 time 6 pv h2h4 h7h5 d2d4 e7e6
+=	progress	1	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	4	7	cp 51	exact	-	1183	197166	0	-	6	-	h2h4:h4 h7h5:h5 d2d4:d4 e7e6:e6	h2h4 h7h5 d2d4 e7e6
+hear	info depth 5 seldepth 7 multipv 1 score cp 52 nodes 1234 nps 205666 hashfull 0 time 6 pv h2h4 h7h5 d2d4 e7e6 c2c4
+=	progress	1	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	5	7	cp 52	exact	-	1234	205666	0	-	6	-	h2h4:h4 h7h5:h5 d2d4:d4 e7e6:e6 c2c4:c4	h2h4 h7h5 d2d4 e7e6 c2c4
+hear	info depth 6 seldepth 7 multipv 1 score cp 61 nodes 1562 nps 260333 hashfull 0 time 6 pv d2d4 e7e6
+=	progress	1	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	6	7	cp 61	exact	-	1562	260333	0	-	6	-	d2d4:d4 e7e6:e6	d2d4 e7e6
+hear	bestmove d2d4 ponder e7e6
+=	answered	1	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	found	Stockfish 19 WASM	6	7	cp 61	exact	-	1562	260333	0	-	6	d2d4 d4 p - normal	d2d4:d4 e7e6:e6	d2d4 e7e6
+do	ask	game=one	fen=rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1	moves=f1g3 f8g6	depth=40	movetime=300	fresh=true
+=	asked	2
+=	send	ucinewgame
+=	send	isready
+hear	readyok
+=	send	position fen rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1 moves f1g3 f8g6
+=	send	go depth 40 movetime 300
+hear	info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+hear	info depth 1 seldepth 2 multipv 1 score cp 79 nodes 22 nps 22000 hashfull 0 time 1 pv h2h4
+=	progress	2	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	1	2	cp 79	exact	-	22	22000	0	-	1	-	h2h4:h4	h2h4
+hear	info depth 2 seldepth 3 multipv 1 score cp 127 nodes 51 nps 51000 hashfull 0 time 1 pv h2h4
+=	progress	2	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	2	3	cp 127	exact	-	51	51000	0	-	1	-	h2h4:h4	h2h4
+hear	info depth 3 seldepth 9 multipv 1 score cp 49 nodes 756 nps 756000 hashfull 0 time 1 pv e2e3 c7c5 h2h4 h7h5 d1h5 e7e6 h5g6
+=	progress	2	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	3	9	cp 49	exact	-	756	756000	0	-	1	-	e2e3:e3 c7c5:c5 h2h4:h4 h7h5:h5 d1h5:Bxh5 e7e6:e6 h5g6:Bxg6	e2e3 c7c5 h2h4 h7h5 d1h5 e7e6 h5g6
+hear	info depth 4 seldepth 7 multipv 1 score cp 51 nodes 1183 nps 591500 hashfull 0 time 2 pv h2h4 h7h5 d2d4 e7e6
+=	progress	2	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	4	7	cp 51	exact	-	1183	591500	0	-	2	-	h2h4:h4 h7h5:h5 d2d4:d4 e7e6:e6	h2h4 h7h5 d2d4 e7e6
+hear	info depth 5 seldepth 7 multipv 1 score cp 52 nodes 1234 nps 617000 hashfull 0 time 2 pv h2h4 h7h5 d2d4 e7e6 c2c4
+=	progress	2	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	5	7	cp 52	exact	-	1234	617000	0	-	2	-	h2h4:h4 h7h5:h5 d2d4:d4 e7e6:e6 c2c4:c4	h2h4 h7h5 d2d4 e7e6 c2c4
+hear	info depth 6 seldepth 7 multipv 1 score cp 61 nodes 1562 nps 781000 hashfull 0 time 2 pv d2d4 e7e6
+=	progress	2	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	6	7	cp 61	exact	-	1562	781000	0	-	2	-	d2d4:d4 e7e6:e6	d2d4 e7e6
+hear	info depth 7 seldepth 9 multipv 1 score cp 48 nodes 5392 nps 674000 hashfull 2 time 8 pv h2h4 h7h5 e2e3 c7c5 d1h5 d7d5 h5g6 f7g6
+=	progress	2	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	7	9	cp 48	exact	-	5392	674000	2	-	8	-	h2h4:h4 h7h5:h5 e2e3:e3 c7c5:c5 d1h5:Bxh5 d7d5:d5 h5g6:Bxg6 f7g6:fxg6	h2h4 h7h5 e2e3 c7c5 d1h5 d7d5 h5g6 f7g6
+hear	info depth 8 seldepth 16 multipv 1 score cp 24 nodes 10820 nps 772857 hashfull 5 time 14 pv h2h4 h7h5 e2e3 e7e6 d1h5 g6h4 d2d4 d7d5
+=	progress	2	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	8	16	cp 24	exact	-	10820	772857	5	-	14	-	h2h4:h4 h7h5:h5 e2e3:e3 e7e6:e6 d1h5:Bxh5 g6h4:Nxh4 d2d4:d4 d7d5:d5	h2h4 h7h5 e2e3 e7e6 d1h5 g6h4 d2d4 d7d5
+hear	info depth 9 seldepth 15 multipv 1 score cp 25 nodes 11947 nps 796466 hashfull 5 time 15 pv h2h4 h7h5 d2d4 d7d6 e2e3 e7e5 d4e5 d6e5
+=	progress	2	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	9	15	cp 25	exact	-	11947	796466	5	-	15	-	h2h4:h4 h7h5:h5 d2d4:d4 d7d6:d6 e2e3:e3 e7e5:e5 d4e5:dxe5 d6e5:dxe5	h2h4 h7h5 d2d4 d7d6 e2e3 e7e5 d4e5 d6e5
+hear	info depth 10 seldepth 15 multipv 1 score cp 27 nodes 13137 nps 772764 hashfull 5 time 17 pv h2h4 h7h5 e2e3 e7e6 d2d4 d7d5 c2c4 d8h4 c4d5 e6d5
+=	progress	2	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	10	15	cp 27	exact	-	13137	772764	5	-	17	-	h2h4:h4 h7h5:h5 e2e3:e3 e7e6:e6 d2d4:d4 d7d5:d5 c2c4:c4 d8h4:Bxh4 c4d5:cxd5 e6d5:exd5	h2h4 h7h5 e2e3 e7e6 d2d4 d7d5 c2c4 d8h4 c4d5 e6d5
+hear	info depth 11 seldepth 18 multipv 1 score cp 27 nodes 21817 nps 808037 hashfull 8 time 27 pv h2h4 h7h5 d2d4 e7e6 e2e4 d8h4 g3h5 d7d6 c1e3
+=	progress	2	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	11	18	cp 27	exact	-	21817	808037	8	-	27	-	h2h4:h4 h7h5:h5 d2d4:d4 e7e6:e6 e2e4:e4 d8h4:Bxh4 g3h5:Nxh5 d7d6:d6 c1e3:Qe3	h2h4 h7h5 d2d4 e7e6 e2e4 d8h4 g3h5 d7d6 c1e3
+hear	info depth 12 seldepth 15 multipv 1 score cp 32 nodes 27415 nps 830757 hashfull 9 time 33 pv h2h4 h7h5 d2d4 e7e6 e2e3 c7c5 d4d5 e6d5 b1c3 c8c6
+=	progress	2	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	12	15	cp 32	exact	-	27415	830757	9	-	33	-	h2h4:h4 h7h5:h5 d2d4:d4 e7e6:e6 e2e3:e3 c7c5:c5 d4d5:d5 e6d5:exd5 b1c3:Nc3 c8c6:Qc6	h2h4 h7h5 d2d4 e7e6 e2e3 c7c5 d4d5 e6d5 b1c3 c8c6
+hear	info depth 13 seldepth 23 multipv 1 score cp 23 nodes 52021 nps 812828 hashfull 15 time 64 pv h2h4 h7h5 d2d4 e7e6 e2e4 d8h4 g3h5 d7d6 c1e3 c8d8 c2c4
+=	progress	2	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	13	23	cp 23	exact	-	52021	812828	15	-	64	-	h2h4:h4 h7h5:h5 d2d4:d4 e7e6:e6 e2e4:e4 d8h4:Bxh4 g3h5:Nxh5 d7d6:d6 c1e3:Qe3 c8d8:Qd8 c2c4:c4	h2h4 h7h5 d2d4 e7e6 e2e4 d8h4 g3h5 d7d6 c1e3 c8d8 c2c4
+hear	info depth 14 seldepth 18 multipv 1 score cp 28 nodes 55909 nps 822191 hashfull 16 time 68 pv h2h4 h7h5 d2d4 e7e6 e2e4 d8h4 g3h5 d7d6 b1c3 c8d8 d1e2 b8c6 c1d1 e6e5 d4d5
+=	progress	2	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	14	18	cp 28	exact	-	55909	822191	16	-	68	-	h2h4:h4 h7h5:h5 d2d4:d4 e7e6:e6 e2e4:e4 d8h4:Bxh4 g3h5:Nxh5 d7d6:d6 b1c3:Nc3 c8d8:Qd8 d1e2:Be2 b8c6:Nc6 c1d1:Qd1 e6e5:e5 d4d5:d5	h2h4 h7h5 d2d4 e7e6 e2e4 d8h4 g3h5 d7d6 b1c3 c8d8 d1e2 b8c6 c1d1 e6e5 d4d5
+hear	info depth 15 seldepth 22 multipv 1 score cp 24 nodes 79613 nps 812377 hashfull 25 time 98 pv h2h4 h7h5 d2d4 e7e6 e2e4 d8h4 g3h5 d7d5 e4d5 e6d5 c2c4 d5c4 c1c4 b8c6 d4d5 c6e5 c4e4 c8d8
+=	progress	2	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	15	22	cp 24	exact	-	79613	812377	25	-	98	-	h2h4:h4 h7h5:h5 d2d4:d4 e7e6:e6 e2e4:e4 d8h4:Bxh4 g3h5:Nxh5 d7d5:d5 e4d5:exd5 e6d5:exd5 c2c4:c4 d5c4:dxc4 c1c4:Qxc4 b8c6:Nc6 d4d5:d5 c6e5:Nce5 c4e4:Qe4 c8d8:Qd8	h2h4 h7h5 d2d4 e7e6 e2e4 d8h4 g3h5 d7d5 e4d5 e6d5 c2c4 d5c4 c1c4 b8c6 d4d5 c6e5 c4e4 c8d8
+hear	info depth 16 seldepth 31 multipv 1 score cp 19 nodes 185186 nps 781375 hashfull 65 time 237 pv h2h4 h7h5 e2e4 b8c6 d1h5 e7e5 c1d1 d8h4 d2d3 c8d8 g3f5 h4g5 g2g3
+=	progress	2	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	16	31	cp 19	exact	-	185186	781375	65	-	237	-	h2h4:h4 h7h5:h5 e2e4:e4 b8c6:Nc6 d1h5:Bxh5 e7e5:e5 c1d1:Qd1 d8h4:Bxh4 d2d3:d3 c8d8:Qd8 g3f5:Nf5 h4g5:Bg5 g2g3:g3	h2h4 h7h5 e2e4 b8c6 d1h5 e7e5 c1d1 d8h4 d2d3 c8d8 g3f5 h4g5 g2g3
+hear	info depth 17 seldepth 24 multipv 1 score cp 19 upperbound nodes 230818 nps 769393 hashfull 80 time 300 pv h2h4 h7h5
+=	progress	2	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	17	24	cp 19	upper	-	230818	769393	80	-	300	-	h2h4:h4 h7h5:h5	h2h4 h7h5
+hear	bestmove h2h4 ponder h7h5
+=	answered	2	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	found	Stockfish 19 WASM	16	31	cp 19	exact	-	185186	781375	65	-	237	h2h4 h4 p - normal	h2h4:h4 h7h5:h5 e2e4:e4 b8c6:Nc6 d1h5:Bxh5 e7e5:e5 c1d1:Qd1 d8h4:Bxh4 d2d3:d3 c8d8:Qd8 g3f5:Nf5 h4g5:Bg5 g2g3:g3	h2h4 h7h5 e2e4 b8c6 d1h5 e7e5 c1d1 d8h4 d2d3 c8d8 g3f5 h4g5 g2g3
+do	ask	game=one	fen=rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1	moves=f1g3 f8g6	depth=40	nodes=20000	fresh=true
+=	asked	3
+=	send	ucinewgame
+=	send	isready
+hear	readyok
+=	send	position fen rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1 moves f1g3 f8g6
+=	send	go depth 40 nodes 20000
+hear	info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+hear	info depth 1 seldepth 2 multipv 1 score cp 79 nodes 22 nps 22000 hashfull 0 time 1 pv h2h4
+=	progress	3	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	1	2	cp 79	exact	-	22	22000	0	-	1	-	h2h4:h4	h2h4
+hear	info depth 2 seldepth 3 multipv 1 score cp 127 nodes 51 nps 51000 hashfull 0 time 1 pv h2h4
+=	progress	3	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	2	3	cp 127	exact	-	51	51000	0	-	1	-	h2h4:h4	h2h4
+hear	info depth 3 seldepth 9 multipv 1 score cp 49 nodes 756 nps 756000 hashfull 0 time 1 pv e2e3 c7c5 h2h4 h7h5 d1h5 e7e6 h5g6
+=	progress	3	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	3	9	cp 49	exact	-	756	756000	0	-	1	-	e2e3:e3 c7c5:c5 h2h4:h4 h7h5:h5 d1h5:Bxh5 e7e6:e6 h5g6:Bxg6	e2e3 c7c5 h2h4 h7h5 d1h5 e7e6 h5g6
+hear	info depth 4 seldepth 7 multipv 1 score cp 51 nodes 1183 nps 591500 hashfull 0 time 2 pv h2h4 h7h5 d2d4 e7e6
+=	progress	3	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	4	7	cp 51	exact	-	1183	591500	0	-	2	-	h2h4:h4 h7h5:h5 d2d4:d4 e7e6:e6	h2h4 h7h5 d2d4 e7e6
+hear	info depth 5 seldepth 7 multipv 1 score cp 52 nodes 1234 nps 617000 hashfull 0 time 2 pv h2h4 h7h5 d2d4 e7e6 c2c4
+=	progress	3	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	5	7	cp 52	exact	-	1234	617000	0	-	2	-	h2h4:h4 h7h5:h5 d2d4:d4 e7e6:e6 c2c4:c4	h2h4 h7h5 d2d4 e7e6 c2c4
+hear	info depth 6 seldepth 7 multipv 1 score cp 61 nodes 1562 nps 781000 hashfull 0 time 2 pv d2d4 e7e6
+=	progress	3	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	6	7	cp 61	exact	-	1562	781000	0	-	2	-	d2d4:d4 e7e6:e6	d2d4 e7e6
+hear	info depth 7 seldepth 9 multipv 1 score cp 48 nodes 5392 nps 770285 hashfull 2 time 7 pv h2h4 h7h5 e2e3 c7c5 d1h5 d7d5 h5g6 f7g6
+=	progress	3	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	7	9	cp 48	exact	-	5392	770285	2	-	7	-	h2h4:h4 h7h5:h5 e2e3:e3 c7c5:c5 d1h5:Bxh5 d7d5:d5 h5g6:Bxg6 f7g6:fxg6	h2h4 h7h5 e2e3 c7c5 d1h5 d7d5 h5g6 f7g6
+hear	info depth 8 seldepth 16 multipv 1 score cp 24 nodes 10820 nps 901666 hashfull 5 time 12 pv h2h4 h7h5 e2e3 e7e6 d1h5 g6h4 d2d4 d7d5
+=	progress	3	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	8	16	cp 24	exact	-	10820	901666	5	-	12	-	h2h4:h4 h7h5:h5 e2e3:e3 e7e6:e6 d1h5:Bxh5 g6h4:Nxh4 d2d4:d4 d7d5:d5	h2h4 h7h5 e2e3 e7e6 d1h5 g6h4 d2d4 d7d5
+hear	info depth 9 seldepth 15 multipv 1 score cp 25 nodes 11947 nps 919000 hashfull 5 time 13 pv h2h4 h7h5 d2d4 d7d6 e2e3 e7e5 d4e5 d6e5
+=	progress	3	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	9	15	cp 25	exact	-	11947	919000	5	-	13	-	h2h4:h4 h7h5:h5 d2d4:d4 d7d6:d6 e2e3:e3 e7e5:e5 d4e5:dxe5 d6e5:dxe5	h2h4 h7h5 d2d4 d7d6 e2e3 e7e5 d4e5 d6e5
+hear	info depth 10 seldepth 15 multipv 1 score cp 27 nodes 13137 nps 875800 hashfull 5 time 15 pv h2h4 h7h5 e2e3 e7e6 d2d4 d7d5 c2c4 d8h4 c4d5 e6d5
+=	progress	3	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	10	15	cp 27	exact	-	13137	875800	5	-	15	-	h2h4:h4 h7h5:h5 e2e3:e3 e7e6:e6 d2d4:d4 d7d5:d5 c2c4:c4 d8h4:Bxh4 c4d5:cxd5 e6d5:exd5	h2h4 h7h5 e2e3 e7e6 d2d4 d7d5 c2c4 d8h4 c4d5 e6d5
+hear	info depth 11 seldepth 18 multipv 1 score cp 24 lowerbound nodes 20009 nps 869956 hashfull 8 time 23 pv h2h4 h7h5
+=	progress	3	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	11	18	cp 24	lower	-	20009	869956	8	-	23	-	h2h4:h4 h7h5:h5	h2h4 h7h5
+hear	bestmove h2h4 ponder h7h5
+=	answered	3	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	found	Stockfish 19 WASM	10	15	cp 27	exact	-	13137	875800	5	-	15	h2h4 h4 p - normal	h2h4:h4 h7h5:h5 e2e3:e3 e7e6:e6 d2d4:d4 d7d5:d5 c2c4:c4 d8h4:Bxh4 c4d5:cxd5 e6d5:exd5	h2h4 h7h5 e2e3 e7e6 d2d4 d7d5 c2c4 d8h4 c4d5 e6d5
+do	ask	game=one	fen=rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1	moves=f1g3 f8g6	depth=12	nodes=2000000	movetime=10000	fresh=true
+=	asked	4
+=	send	ucinewgame
+=	send	isready
+hear	readyok
+=	send	position fen rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1 moves f1g3 f8g6
+=	send	go depth 12 nodes 2000000 movetime 10000
+hear	info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+hear	info depth 1 seldepth 2 multipv 1 score cp 79 nodes 22 nps 22000 hashfull 0 time 1 pv h2h4
+=	progress	4	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	1	2	cp 79	exact	-	22	22000	0	-	1	-	h2h4:h4	h2h4
+hear	info depth 2 seldepth 3 multipv 1 score cp 127 nodes 51 nps 51000 hashfull 0 time 1 pv h2h4
+=	progress	4	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	2	3	cp 127	exact	-	51	51000	0	-	1	-	h2h4:h4	h2h4
+hear	info depth 3 seldepth 9 multipv 1 score cp 49 nodes 756 nps 756000 hashfull 0 time 1 pv e2e3 c7c5 h2h4 h7h5 d1h5 e7e6 h5g6
+=	progress	4	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	3	9	cp 49	exact	-	756	756000	0	-	1	-	e2e3:e3 c7c5:c5 h2h4:h4 h7h5:h5 d1h5:Bxh5 e7e6:e6 h5g6:Bxg6	e2e3 c7c5 h2h4 h7h5 d1h5 e7e6 h5g6
+hear	info depth 4 seldepth 7 multipv 1 score cp 51 nodes 1183 nps 1183000 hashfull 0 time 1 pv h2h4 h7h5 d2d4 e7e6
+=	progress	4	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	4	7	cp 51	exact	-	1183	1183000	0	-	1	-	h2h4:h4 h7h5:h5 d2d4:d4 e7e6:e6	h2h4 h7h5 d2d4 e7e6
+hear	info depth 5 seldepth 7 multipv 1 score cp 52 nodes 1234 nps 1234000 hashfull 0 time 1 pv h2h4 h7h5 d2d4 e7e6 c2c4
+=	progress	4	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	5	7	cp 52	exact	-	1234	1234000	0	-	1	-	h2h4:h4 h7h5:h5 d2d4:d4 e7e6:e6 c2c4:c4	h2h4 h7h5 d2d4 e7e6 c2c4
+hear	info depth 6 seldepth 7 multipv 1 score cp 61 nodes 1562 nps 1562000 hashfull 0 time 1 pv d2d4 e7e6
+=	progress	4	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	6	7	cp 61	exact	-	1562	1562000	0	-	1	-	d2d4:d4 e7e6:e6	d2d4 e7e6
+hear	info depth 7 seldepth 9 multipv 1 score cp 48 nodes 5392 nps 898666 hashfull 2 time 6 pv h2h4 h7h5 e2e3 c7c5 d1h5 d7d5 h5g6 f7g6
+=	progress	4	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	7	9	cp 48	exact	-	5392	898666	2	-	6	-	h2h4:h4 h7h5:h5 e2e3:e3 c7c5:c5 d1h5:Bxh5 d7d5:d5 h5g6:Bxg6 f7g6:fxg6	h2h4 h7h5 e2e3 c7c5 d1h5 d7d5 h5g6 f7g6
+hear	info depth 8 seldepth 16 multipv 1 score cp 24 nodes 10820 nps 983636 hashfull 5 time 11 pv h2h4 h7h5 e2e3 e7e6 d1h5 g6h4 d2d4 d7d5
+=	progress	4	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	8	16	cp 24	exact	-	10820	983636	5	-	11	-	h2h4:h4 h7h5:h5 e2e3:e3 e7e6:e6 d1h5:Bxh5 g6h4:Nxh4 d2d4:d4 d7d5:d5	h2h4 h7h5 e2e3 e7e6 d1h5 g6h4 d2d4 d7d5
+hear	info depth 9 seldepth 15 multipv 1 score cp 25 nodes 11947 nps 995583 hashfull 5 time 12 pv h2h4 h7h5 d2d4 d7d6 e2e3 e7e5 d4e5 d6e5
+=	progress	4	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	9	15	cp 25	exact	-	11947	995583	5	-	12	-	h2h4:h4 h7h5:h5 d2d4:d4 d7d6:d6 e2e3:e3 e7e5:e5 d4e5:dxe5 d6e5:dxe5	h2h4 h7h5 d2d4 d7d6 e2e3 e7e5 d4e5 d6e5
+hear	info depth 10 seldepth 15 multipv 1 score cp 27 nodes 13137 nps 1010538 hashfull 5 time 13 pv h2h4 h7h5 e2e3 e7e6 d2d4 d7d5 c2c4 d8h4 c4d5 e6d5
+=	progress	4	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	10	15	cp 27	exact	-	13137	1010538	5	-	13	-	h2h4:h4 h7h5:h5 e2e3:e3 e7e6:e6 d2d4:d4 d7d5:d5 c2c4:c4 d8h4:Bxh4 c4d5:cxd5 e6d5:exd5	h2h4 h7h5 e2e3 e7e6 d2d4 d7d5 c2c4 d8h4 c4d5 e6d5
+hear	info depth 11 seldepth 18 multipv 1 score cp 27 nodes 21817 nps 948565 hashfull 8 time 23 pv h2h4 h7h5 d2d4 e7e6 e2e4 d8h4 g3h5 d7d6 c1e3
+=	progress	4	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	11	18	cp 27	exact	-	21817	948565	8	-	23	-	h2h4:h4 h7h5:h5 d2d4:d4 e7e6:e6 e2e4:e4 d8h4:Bxh4 g3h5:Nxh5 d7d6:d6 c1e3:Qe3	h2h4 h7h5 d2d4 e7e6 e2e4 d8h4 g3h5 d7d6 c1e3
+hear	info depth 12 seldepth 15 multipv 1 score cp 32 nodes 27415 nps 979107 hashfull 9 time 28 pv h2h4 h7h5 d2d4 e7e6 e2e3 c7c5 d4d5 e6d5 b1c3 c8c6
+=	progress	4	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	12	15	cp 32	exact	-	27415	979107	9	-	28	-	h2h4:h4 h7h5:h5 d2d4:d4 e7e6:e6 e2e3:e3 c7c5:c5 d4d5:d5 e6d5:exd5 b1c3:Nc3 c8c6:Qc6	h2h4 h7h5 d2d4 e7e6 e2e3 c7c5 d4d5 e6d5 b1c3 c8c6
+hear	bestmove h2h4 ponder h7h5
+=	answered	4	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	found	Stockfish 19 WASM	12	15	cp 32	exact	-	27415	979107	9	-	28	h2h4 h4 p - normal	h2h4:h4 h7h5:h5 d2d4:d4 e7e6:e6 e2e3:e3 c7c5:c5 d4d5:d5 e6d5:exd5 b1c3:Nc3 c8c6:Qc6	h2h4 h7h5 d2d4 e7e6 e2e3 c7c5 d4d5 e6d5 b1c3 c8c6
+
+session	a-session-with-options-the-engine-does-not-take
+do	start
+=	send	uci
+hear	Stockfish 19 WASM by the Stockfish developers (see AUTHORS file)
+hear	id name Stockfish 19 WASM
+hear	id author the Stockfish developers (see AUTHORS file)
+hear	option name Threads type spin default 1 min 1 max 1
+hear	option name Hash type spin default 16 min 1 max 33554432
+hear	option name Clear Hash type button
+hear	option name Ponder type check default false
+hear	option name MultiPV type spin default 1 min 1 max 256
+hear	option name Skill Level type spin default 20 min 0 max 20
+hear	option name Move Overhead type spin default 10 min 0 max 5000
+hear	option name nodestime type spin default 0 min 0 max 10000
+hear	option name UCI_Chess960 type check default false
+hear	option name UCI_LimitStrength type check default false
+hear	option name UCI_Elo type spin default 1320 min 1320 max 3190
+hear	option name UCI_ShowWDL type check default false
+hear	option name EvalFile type string default nn-1a298aa575a0.nnue
+hear	uciok
+=	named	Stockfish 19 WASM	the Stockfish developers (see AUTHORS file)	Threads spin 1 1 1 | Hash spin 16 1 33554432 | Clear Hash button | Ponder check false | MultiPV spin 1 1 256 | Skill Level spin 20 0 20 | Move Overhead spin 10 0 5000 | nodestime spin 0 0 10000 | UCI_Chess960 check false | UCI_LimitStrength check false | UCI_Elo spin 1320 1320 3190 | UCI_ShowWDL check false | EvalFile text nn-1a298aa575a0.nnue
+do	ask	game=one	fen=rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1	moves=f1g3 f8g6	depth=4	threads=64
+=	asked	1
+=	answered	1	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	failed	out-of-range Threads 64 1 1	the engine takes 1 to 1 for Threads, and not 64
+do	ask	game=one	fen=rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1	moves=f1g3 f8g6	depth=4	tablebases=/tablebases
+=	asked	2
+=	answered	2	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	failed	not-offered SyzygyPath	the engine has no option SyzygyPath to set
+do	ask	game=one	fen=rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1	moves=f1g3 f8g6	depth=4	elo=100
+=	asked	3
+=	answered	3	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	failed	out-of-range UCI_Elo 100 1320 3190	the engine takes 1320 to 3190 for UCI_Elo, and not 100
+do	ask	game=one	fen=rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1	moves=f1g3 f8g6	depth=4	elo=1500
+=	asked	4
+=	send	setoption name UCI_Chess960 value true
+=	send	setoption name Threads value 1
+=	send	setoption name Hash value 16
+=	send	setoption name MultiPV value 1
+=	send	setoption name UCI_ShowWDL value false
+=	send	setoption name Skill Level value 20
+=	send	setoption name UCI_LimitStrength value true
+=	send	setoption name UCI_Elo value 1500
+=	send	ucinewgame
+=	send	isready
+hear	readyok
+=	send	position fen rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1 moves f1g3 f8g6
+=	send	go depth 4
+hear	info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+hear	info depth 1 seldepth 2 multipv 1 score cp 79 nodes 97 nps 48500 hashfull 0 time 2 pv h2h4
+=	progress	4	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	1	2	cp 79	exact	-	97	48500	0	-	2	-	h2h4:h4	h2h4
+hear	info depth 2 seldepth 3 multipv 1 score cp 130 nodes 969 nps 242250 hashfull 0 time 4 pv h2h4
+=	progress	4	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	2	3	cp 130	exact	-	969	242250	0	-	4	-	h2h4:h4	h2h4
+hear	info depth 3 seldepth 7 multipv 1 score cp 38 nodes 2010 nps 335000 hashfull 0 time 6 pv h2h4 h7h5
+=	progress	4	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	3	7	cp 38	exact	-	2010	335000	0	-	6	-	h2h4:h4 h7h5:h5	h2h4 h7h5
+hear	info depth 4 seldepth 5 multipv 1 score cp 38 nodes 2420 nps 403333 hashfull 0 time 6 pv h2h4 h7h5 d2d4 e7e6
+=	progress	4	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	1	4	5	cp 38	exact	-	2420	403333	0	-	6	-	h2h4:h4 h7h5:h5 d2d4:d4 e7e6:e6	h2h4 h7h5 d2d4 e7e6
+hear	bestmove e2e3 ponder e7e6
+=	answered	4	one	2	2	rnqbb1kr/pppppppp/6n1/8/8/6N1/PPPPPPPP/RNQBB1KR w HAha - 2 2	found	Stockfish 19 WASM	4	5	cp 38	exact	-	2420	403333	0	-	6	e2e3 e3 p - normal	h2h4:h4 h7h5:h5 d2d4:d4 e7e6:e6	h2h4 h7h5 d2d4 e7e6

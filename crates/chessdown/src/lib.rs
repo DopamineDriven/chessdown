@@ -23,9 +23,25 @@
 //! the move, its notation, what it took, and where a castle's rook went. [`Game::pgn`] writes
 //! a game as a PGN and [`PgnReader`] reads the games of one.
 //!
+//! A chess engine is talked to in lines of text, by the protocol called UCI. [`Game::uci_position`],
+//! [`Limit::go`] and [`EngineOptions::commands`] write what an engine is told, and
+//! [`EngineLine::read`] reads a line it wrote: what it can be set to, in an [`OfferedOption`],
+//! how its search stands, in an [`Info`], and the move it would play. [`EngineOptions::fit`]
+//! says whether an engine can be set as asked, by what it offered. [`Analysis`] is what the
+//! engine found, read against the position it was asked about: the score from White's side,
+//! and its line of play as moves told in full.
+//! All of this is text, and starts no engine.
+//!
+//! [`Session`] keeps a conversation with a running engine in order, and starts none either.
+//! It is told what a caller asks, each line the engine wrote, and when the engine is gone,
+//! and answers with the lines to send and what to tell the caller. One position is searched
+//! at a time, a search that is taken back is waited out before the next begins, and every
+//! [`Answer`] comes with the game and the position it was asked about.
+//!
 //! A position that could not arise in a game is refused when it is read: a FEN says why in a
 //! [`FenError`], and never panics. Nothing here opens a file, reads a clock or depends on Node.
 
+mod analysis;
 mod attacks;
 mod bitboard;
 mod castling;
@@ -41,16 +57,19 @@ mod pgn;
 mod piece;
 mod position;
 mod san;
+mod session;
 mod square;
 mod start;
 #[cfg(test)]
 mod testing;
+mod uci;
 
+pub use analysis::{Analysis, Evaluation, Odds};
 pub use castling::{CastlingRights, Wing};
 pub use described::{Described, MoveKind};
 pub use error::{
-  FenError, IllegalMove, InvalidScharnaglId, ParseMoveError, ParseSquareError, PgnError, PlayError,
-  PositionError, SanError,
+  FenError, IllegalMove, InvalidScharnaglId, LimitError, OptionError, ParseMoveError,
+  ParseSquareError, PgnError, PlayError, PositionError, SanError,
 };
 pub use game::{DrawReason, Game, Status, View};
 pub use moves::{Move, MoveList};
@@ -58,5 +77,9 @@ pub use perft::perft;
 pub use pgn::{PgnGame, PgnReader};
 pub use piece::{Color, Piece, Role};
 pub use position::Position;
+pub use session::{Answer, Asked, Failure, Request, RequestId, Session, SessionOutput};
 pub use square::{File, Rank, Square};
 pub use start::ScharnaglId;
+pub use uci::{
+  EngineLine, EngineOptions, Info, Limit, OfferedKind, OfferedOption, Score, ScoreBound, Wdl,
+};

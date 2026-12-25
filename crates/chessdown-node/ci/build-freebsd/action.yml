@@ -33,6 +33,7 @@ runs:
           # Installed and built from the repository root, as on every other runner.
           yarn install
           yarn workspace @d0paminedriven/chessdown napi build --platform --esm --release
+          yarn workspace @d0paminedriven/chessdown build:superset
           # What is left behind is copied back out of the machine, so the folders that
           # are only needed inside it are removed first.
           rm -rf node_modules crates/*/node_modules
@@ -43,4 +44,10 @@ runs:
       with:
         name: bindings-x86_64-unknown-freebsd
         path: crates/chessdown-node/chessdown-node.*.node
+        if-no-files-found: error
+    - name: Upload the package with an engine
+      uses: actions/upload-artifact@v6
+      with:
+        name: stocked-bindings-x86_64-unknown-freebsd
+        path: crates/chessdown-node/stocked/chessdown-node-stocked.*.node
         if-no-files-found: error

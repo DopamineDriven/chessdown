@@ -1,6 +1,6 @@
 {
   "name": "@d0paminedriven/chessdown",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Convenient Chess 960 for Node",
   "keywords": [
     "N-API",
@@ -32,10 +32,12 @@
   },
   "scripts": {
     "artifacts": "napi artifacts",
+    "artifacts:stocked": "napi artifacts --package-json-path stocked/package.json --npm-dir stocked/npm",
     "bench": "node --import @oxc-node/core/register benchmark/bench.ts",
     "build": "yarn build:base",
     "build:base": "napi build --platform --esm --release",
-    "build:all": "yarn build:base && yarn build:wasm && yarn build:wasm-package",
+    "build:all": "yarn build:base && yarn build:superset && yarn build:wasm && yarn build:wasm-package",
+    "build:superset": "napi build --platform --esm --release --features stocked --package-json-path stocked/package.json --output-dir stocked",
     "build:wasm": "yarn build:wasm32",
     "build:wasm-package": "yarn build:wasm-package:threads && yarn build:wasm-package:threadless && yarn build:wasm-package:worker",
     "build:wasm-package:worker": "cd wasm && node ../node_modules/tsdown/dist/run.mjs",
@@ -51,6 +53,8 @@
     "version": "napi version",
     "prepare": "husky",
     "test": "yarn tsx --test \"__test__/**/*.spec.ts\"",
+    "create-npm-dirs:stocked": "napi create-npm-dirs --package-json-path stocked/package.json --npm-dir stocked/npm",
+    "test:stocked": "yarn tsx --test \"stocked/__test__/**/*.spec.ts\"",
     "test:wasi": "NAPI_RS_FORCE_WASI=error yarn tsx --test \"__test__/wasi.spec.ts\"",
     "test:wasm": "yarn tsx --test \"wasm/__test__/**/*.spec.ts\""
   },

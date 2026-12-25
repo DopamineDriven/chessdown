@@ -94,8 +94,10 @@ version="$2"
 case "$package" in
   chessdown)
     files=(
+      "crates/$package-engine/Cargo.toml"
       "crates/$package-node/package.json"
       "crates/$package-node/wasm/package.json"
+      "crates/$package-node/stocked/package.json"
       "crates/$package-node/Cargo.toml"
       "crates/$package/Cargo.toml"
     )

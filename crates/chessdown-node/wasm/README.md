@@ -96,6 +96,49 @@ const chess = new ChessWorker("/workers/chessdown/worker.js");
 
 `startFen` and `scharnaglOf`, which are asked about no game, are on the worker too, so a page that has the worker needs no second copy of the build on its own thread.
 
+### An engine on a page
+
+A page holds its own engine: whatever it serves that speaks UCI through a worker's messages, as Stockfish built for the web does. This package holds no engine and no engine's file. What it has is the conversation, kept in the chess worker beside the game the engine is asked about:
+
+```ts
+const chess = new ChessWorker();
+const engine = new Worker("/workers/stockfish/stockfish.js");
+
+/** Does what the conversation answered with: sends a line, or tells whoever asked. */
+function run(outputs: SessionOutput[]) {
+  for (const output of outputs) {
+    if (output.type === "send") engine.postMessage(output.line);
+    else if (output.type === "progress") show(output.analysis.evaluation);
+    else if (output.type === "answered") settle(output);
+  }
+}
+
+// Each line the engine writes is handed to the conversation.
+engine.onmessage = ({ data }) => chess.session.read(data).then(run);
+chess.session.start().then(run);
+
+await chess.start(518);
+const accepted = await chess.session.ask({
+  limit: { depth: 14, moveTimeMs: 2000 }
+});
+if (accepted) run(accepted.outputs);
+```
+
+- **`chess.session` is the build's `Session`**, each verb answered by a promise: `start`, `ask`, `cancel`, `read`, `gone`, and `fitOptions`. It says what to send an engine and what the engine's lines mean, and sends nothing itself.
+- **`ask` is about the game the chess worker holds**, so nothing of the game is copied to the page to ask about it. It gives the request's number and what to do about it now, or `null` for a position the game does not have.
+- **One position is searched at a time.** Requests wait their turn in the order they were asked. `cancel` takes one back by its number.
+- **Every request is answered once**, in an `answered`, and the answer says what it was asked about: `asked` is the game's `gameId`, its `revision`, the `ply` and the position. It is what `play` takes as what a move is meant for.
+- **An answer is one of four.** `found`, with the engine's name and what it found. `over`, for a game that has ended, with the engine not asked. `cancelled`, for a request taken back. `failed`, with why, and the same in words.
+- **Tell it when the engine is gone**, with `gone(reason)`: a worker that failed, or one the page gave up on. Whatever waits is then answered as failed, and so is whatever is asked after. Only the page can notice, since only the page holds the worker.
+- **What is found is told from White's side**, whoever is to move: `evaluation` is `{ type: "centipawns", value }` or `{ type: "mate", winner, moves }`, and `odds` are White's, a draw's and Black's in thousandths. `best` and each move of `line` are told in full, as a game's moves are.
+- **A limit is a depth, a count of nodes and a time, any of them together**, and the search ends at the first it reaches. `analysis.depth` is how deep it got. A limit with nothing in it, or with a nought in it, is refused: an engine searches until stopped on one.
+- **An engine is set only to what it says it can be set to.** `fitOptions(options)` gives `null`, or the first thing wrong. A request for a setting the engine does not have, or a value it does not take, fails naming the option, and the engine is sent nothing of it.
+- **`UCI_Chess960` is always on.** An engine that does not offer it is asked nothing.
+- **`start` begins the conversation again**, for a new engine. A chess worker has one at a time.
+- **`chess.closed`** resolves with why, once the chess worker has ended. Whatever waits on an engine is owed something the worker would have said later, and hears here that it will not be said.
+
+In Node there is nothing to write: [`@d0paminedriven/chessdown-stocked`](https://www.npmjs.com/package/@d0paminedriven/chessdown-stocked) runs an engine as a program and has this conversation with it.
+
 ### Without the worker
 
 Importing `@d0paminedriven/chessdown-wasm` on a page, through a bundler that honors the `browser` condition, gives the build without threads on the page's own thread, with `ChessDown` itself and every verb answering at once. It works, with two limits:
@@ -132,6 +175,10 @@ This entry takes a `WebAssembly.Module` and reads no file, which is what a runti
 | `line(moves)`                                | A line of moves from where the game stands, each told in full and none played: how an engine's line is shown                                              |
 | `perft(depth)`                               | How many ways the game can go on for so many moves: how one build's moves are checked against another's                                                   |
 | `startFen(id)`, `scharnaglOf(fen)`           | The position of a start by its number, and the number of the start a position is                                                                          |
+| `new Session()`                              | A conversation with one engine, with no engine in it: told what a caller asks and each line the engine wrote, it says what to send and what was found     |
+| `fitOptions(options, offered)`               | Whether an engine can be set as asked, by what it said it can be set to: `null`, or the first thing wrong                                                 |
+
+`Session` and `fitOptions` are for whatever holds an engine. On a page that is the page itself, through `chess.session`, above. `fitOptions` is a function of the package and a verb of a session, which answers about the engine it is talking to.
 
 `line` and `perft` are functions of the package as well as verbs of a game: the functions take the position to be asked about, as a FEN, where a game answers about the position it has reached. `startFen` and `scharnaglOf` are functions of the package and verbs of the class, and the same either way. `perft` has a twin, `perftAsync`, that returns a promise.
 
@@ -140,6 +187,10 @@ A game ends by itself at a mate, a stalemate, a position nobody can win, a posit
 ## What has been tried
 
 The tests run both builds in Node, by the names above, and run the worker on a page in Chrome. Each is held to the same scripted games, line for line, and the worker's answers on the page are held against what the same build gives in Node.
+
+The conversation with an engine is held to conversations recorded once from Stockfish 19, which every build has again line for line. On the page, in Chrome, they are had again through `chess.session` with a worker that writes what Stockfish wrote and refuses a line Stockfish was not sent. No engine is run by the tests.
+
+With Stockfish 19 itself as the worker, the conversation has been had on a page in Chrome on one machine: a search to a depth, a search taken back, and the engine's move played on the game it was asked about. That test runs only where a host names an engine, so it is no part of what every build is held to.
 
 Not yet tried: Firefox and Safari, a bundler's own handling of the worker's file, the build with threads on a page, and the `workerd` entry inside a worker runtime (it is tested in Node).
 

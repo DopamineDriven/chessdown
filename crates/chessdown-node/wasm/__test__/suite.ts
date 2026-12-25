@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { Rm } from "@d0paminedriven/type-utils/utils";
 import { ChessTest } from "@/__test__/chess-test.ts";
+import { SessionTest } from "@/__test__/session-test.ts";
 
 /** What the package exports, as a caller of it sees. */
 type Root = typeof import("@d0paminedriven/chessdown-wasm");
@@ -23,14 +24,25 @@ type Binding = Rm<Root, "__napiBindingTarget"> & {
  *
  * The rules are the same Rust compiled another way, so what each build is
  * held to is the fixtures the core writes: every scripted game line for
- * line, the games written out, and every start.
+ * line, the games written out, every start, and every conversation with an
+ * engine.
  */
 export function wasmSuite(
   binding: Binding,
   flavor: Binding["__napiBindingTarget"]
 ) {
-  const { ChessDown, line, perft, perftAsync, scharnaglOf, startFen } = binding;
+  const {
+    ChessDown,
+    Session,
+    fitOptions,
+    line,
+    perft,
+    perftAsync,
+    scharnaglOf,
+    startFen
+  } = binding;
   const chessTest = new ChessTest();
+  const sessionTest = new SessionTest();
 
   describe(`the WebAssembly package (${flavor})`, () => {
     const games = chessTest.games;
@@ -76,6 +88,84 @@ export function wasmSuite(
         assert.equal(perft(fen, 1), moves, `start ${id}`);
         assert.equal(perft(fen, 2), replies, `start ${id}`);
       }
+    });
+
+    it(
+      "should come to every line of every conversation with an engine",
+      {},
+      () => {
+        const sessions = sessionTest.sessions;
+        assert.equal(sessions.length, 5);
+        for (const scripted of sessions) {
+          for (const { line, expected, actual } of sessionTest.converse(
+            { ChessDown, Session },
+            scripted
+          )) {
+            assert.deepEqual(actual, expected, `sessions.tsv line ${line}`);
+          }
+        }
+      }
+    );
+
+    it("should hand a session's answers over whole", {}, () => {
+      const session = new Session();
+      assert.deepEqual(session.start(), [{ type: "send", line: "uci" }]);
+      session.read("option name UCI_Chess960 type check default false");
+      session.read("option name Threads type spin default 1 min 1 max 1");
+      const [named] = session.read("uciok");
+      assert.deepEqual(named, {
+        type: "named",
+        name: null,
+        author: null,
+        options: [
+          { name: "UCI_Chess960", kind: { type: "check", default: false } },
+          {
+            name: "Threads",
+            kind: { type: "spin", default: 1, min: 1, max: 1 }
+          }
+        ]
+      });
+      assert.ok(named?.type === "named");
+      // What a session says of its engine, the function says of what the
+      // engine offered.
+      for (const options of [{}, { threads: 2 }, { lines: 3 }]) {
+        assert.deepEqual(
+          session.fitOptions(options),
+          fitOptions(options, named.options)
+        );
+      }
+      assert.deepEqual(session.fitOptions({ threads: 2 }), {
+        type: "outOfRange",
+        option: "Threads",
+        value: 2,
+        min: 1,
+        max: 1
+      });
+      // A game that is over is answered with no engine at all.
+      const over = ChessDown.fromFen("R5k1/5ppp/8/8/8/8/8/4K3 b - - 1 1");
+      assert.deepEqual(
+        new Session().ask(over, { gameId: "over", limit: { depth: 6 } }),
+        {
+          request: 1,
+          outputs: [
+            {
+              type: "answered",
+              request: 1,
+              asked: {
+                gameId: "over",
+                revision: 0,
+                ply: 0,
+                fen: "R5k1/5ppp/8/8/8/8/8/4K3 b - - 1 1"
+              },
+              answer: {
+                type: "over",
+                status: { type: "checkmate", winner: "white" },
+                evaluation: { type: "mate", winner: "white", moves: 0 }
+              }
+            }
+          ]
+        }
+      );
     });
 
     it("should tell a castle in full", {}, () => {
@@ -151,6 +241,17 @@ export function wasmSuite(
       // The promise verb throws it at the call too, and not from the promise.
       assert.throws(() => perftAsync(start, 1.5), wrong);
       assert.throws(() => ChessDown.start(518).perftAsync(1.5), wrong);
+      // And what is wrong with a request of an engine.
+      const session = new Session();
+      const game = ChessDown.start(518);
+      const ask = (limit: { depth?: number; nodes?: number }) =>
+        session.ask(game, { gameId: "one", limit });
+      assert.throws(() => ask({}), wrong);
+      assert.throws(() => ask({ depth: 0 }), wrong);
+      assert.throws(() => ask({ nodes: 1.5 }), wrong);
+      assert.throws(() => session.cancel(-1), wrong);
+      assert.throws(() => session.fitOptions({ threads: 1.5 }), wrong);
+      assert.throws(() => fitOptions({ hashMb: -1 }, []), wrong);
     });
 
     it("should take many calls at once", {}, async () => {

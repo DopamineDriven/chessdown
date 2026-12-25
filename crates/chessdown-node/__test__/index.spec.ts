@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import type { OfferedOption, SessionOutput } from "@/index.js";
 import { ChessTest } from "@/__test__/chess-test.ts";
+import { SessionTest } from "@/__test__/session-test.ts";
 import {
   ChessDown,
+  Session,
+  fitOptions,
   line,
   perft,
   perftAsync,
@@ -11,6 +15,7 @@ import {
 } from "@/index.js";
 
 const chessTest = new ChessTest();
+const sessionTest = new SessionTest();
 
 /** The start of ordinary chess, as a FEN spells it. */
 const standard = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
@@ -578,6 +583,585 @@ describe("perft", () => {
         () => perftAsync(standard, 1.5),
         /depth must be a whole number/
       );
+    }
+  );
+});
+
+/** Start 425, which the recorded conversations are mostly about. */
+const start425 = "rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1";
+
+/** A position in which Black is mated. */
+const mated = "R5k1/5ppp/8/8/8/8/8/4K3 b - - 1 1";
+
+/** Who Stockfish 19 says it is and what it says it can be set to, as recorded. */
+const greeting = [
+  "id name Stockfish 19 WASM",
+  "id author the Stockfish developers (see AUTHORS file)",
+  "option name Threads type spin default 1 min 1 max 1",
+  "option name Hash type spin default 16 min 1 max 33554432",
+  "option name Clear Hash type button",
+  "option name Ponder type check default false",
+  "option name MultiPV type spin default 1 min 1 max 256",
+  "option name Skill Level type spin default 20 min 0 max 20",
+  "option name Move Overhead type spin default 10 min 0 max 5000",
+  "option name nodestime type spin default 0 min 0 max 10000",
+  "option name UCI_Chess960 type check default false",
+  "option name UCI_LimitStrength type check default false",
+  "option name UCI_Elo type spin default 1320 min 1320 max 3190",
+  "option name UCI_ShowWDL type check default false",
+  "option name EvalFile type string default nn-1a298aa575a0.nnue"
+];
+
+/** What an engine nobody has set is told, as Stockfish was sent it. */
+const set = [
+  "setoption name UCI_Chess960 value true",
+  "setoption name Threads value 1",
+  "setoption name Hash value 16",
+  "setoption name MultiPV value 1",
+  "setoption name UCI_ShowWDL value false",
+  "setoption name Skill Level value 20",
+  "setoption name UCI_LimitStrength value false"
+];
+
+/** A session whose engine has said who it is, and what it said when it had. */
+function greeted() {
+  const session = new Session();
+  assert.deepEqual(session.start(), [{ type: "send", line: "uci" }]);
+  for (const said of greeting) assert.deepEqual(session.read(said), []);
+  return { session, named: session.read("uciok") };
+}
+
+/** The lines among what a session answered with, in order. */
+function sent(outputs: readonly SessionOutput[]) {
+  return outputs.flatMap((output) =>
+    output.type === "send" ? [output.line] : []
+  );
+}
+
+/** A session whose engine is searching start 425 after two moves, to a depth of 6. */
+function searching() {
+  const { session } = greeted();
+  const game = played(ChessDown.fromFen(start425), "f1g3 f8g6");
+  const accepted = session.ask(game, { gameId: "one", limit: { depth: 6 } });
+  assert.ok(accepted !== null);
+  assert.deepEqual(sent(accepted.outputs), [...set, "ucinewgame", "isready"]);
+  assert.deepEqual(sent(session.read("readyok")), [
+    `position fen ${start425} moves f1g3 f8g6`,
+    "go depth 6"
+  ]);
+  const asked = {
+    gameId: "one",
+    revision: 2,
+    ply: 2,
+    fen: game.snapshot().live.fen
+  };
+  return { session, game, request: accepted.request, asked };
+}
+
+describe("the conversations with an engine", () => {
+  const sessions = sessionTest.sessions;
+
+  it("should find the conversations the core wrote down", {}, () => {
+    assert.equal(sessions.length, 5);
+    assert.ok(sessions.every((scripted) => scripted.said.length > 0));
+  });
+
+  for (const scripted of sessions) {
+    it(`should come to every line of ${scripted.name}`, {}, () => {
+      for (const { line, expected, actual } of sessionTest.converse(
+        { ChessDown, Session },
+        scripted
+      )) {
+        assert.deepEqual(actual, expected, `sessions.tsv line ${line}`);
+      }
+    });
+  }
+});
+
+describe("a session", () => {
+  it(
+    "should greet an engine and say who it is and what it can be set to",
+    {},
+    () => {
+      const { session, named } = greeted();
+      assert.equal(named.length, 1);
+      const [first] = named;
+      assert.ok(first?.type === "named");
+      assert.equal(first.name, "Stockfish 19 WASM");
+      assert.equal(first.author, "the Stockfish developers (see AUTHORS file)");
+      assert.equal(first.options.length, 13);
+      // One of each kind this engine has: a number, a button, a switch and a text.
+      assert.deepEqual(first.options[0], {
+        name: "Threads",
+        kind: { type: "spin", default: 1, min: 1, max: 1 }
+      });
+      assert.deepEqual(first.options[2], {
+        name: "Clear Hash",
+        kind: { type: "button" }
+      });
+      assert.deepEqual(first.options[3], {
+        name: "Ponder",
+        kind: { type: "check", default: false }
+      });
+      assert.deepEqual(first.options[12], {
+        name: "EvalFile",
+        kind: { type: "text", default: "nn-1a298aa575a0.nnue" }
+      });
+      // It is greeted once.
+      assert.deepEqual(session.start(), []);
+    }
+  );
+
+  it("should name an engine that says nothing of itself as nobody", {}, () => {
+    const session = new Session();
+    session.start();
+    assert.deepEqual(session.read("uciok"), [
+      { type: "named", name: null, author: null, options: [] }
+    ]);
+  });
+
+  it("should tell a search as it goes and what it found", {}, () => {
+    const { session, game, request, asked } = searching();
+    assert.equal(request, 1);
+    // As Stockfish wrote it of this position.
+    const told = game.line(["d2d4", "e7e6"]);
+    const progress = session.read(
+      "info depth 6 seldepth 7 multipv 1 score cp 61 wdl 173 825 2 nodes 1562 nps 260333 hashfull 0 time 6 pv d2d4 e7e6"
+    );
+    const analysis = {
+      depth: 6,
+      selectiveDepth: 7,
+      evaluation: { type: "centipawns", value: 61 },
+      bound: "exact",
+      odds: { white: 173, draw: 825, black: 2 },
+      nodes: 1562,
+      nodesPerSecond: 260333,
+      hashFull: 0,
+      tablebaseHits: null,
+      elapsedMs: 6,
+      best: null,
+      line: told.moves,
+      lineUci: ["d2d4", "e7e6"]
+    };
+    assert.deepEqual(progress, [
+      { type: "progress", request, asked, rank: 1, analysis }
+    ]);
+    assert.deepEqual(session.read("bestmove d2d4 ponder e7e6"), [
+      {
+        type: "answered",
+        request,
+        asked,
+        answer: {
+          type: "found",
+          engine: "Stockfish 19 WASM",
+          analysis: { ...analysis, best: told.moves[0] }
+        }
+      }
+    ]);
+  });
+
+  it(
+    "should tell a score from White's side and say when it is a bound",
+    {},
+    () => {
+      const { session } = greeted();
+      // Black to move.
+      const game = played(ChessDown.fromFen(start425), "f1g3");
+      assert.ok(session.ask(game, { gameId: "one", limit: { nodes: 5000 } }));
+      assert.deepEqual(sent(session.read("readyok")), [
+        `position fen ${start425} moves f1g3`,
+        "go nodes 5000"
+      ]);
+      const [bound] = session.read(
+        "info depth 7 seldepth 13 multipv 2 score cp -22 upperbound nodes 5002 pv h7h5 h2h4"
+      );
+      assert.ok(bound?.type === "progress");
+      assert.equal(bound.rank, 2);
+      assert.partialDeepStrictEqual(bound.analysis, {
+        evaluation: { type: "centipawns", value: 22 },
+        bound: "lower",
+        odds: null
+      });
+      const [mate] = session.read("info depth 3 score mate -2 pv h7h5");
+      assert.ok(mate?.type === "progress");
+      assert.equal(mate.rank, 1);
+      assert.deepEqual(mate.analysis.evaluation, {
+        type: "mate",
+        winner: "white",
+        moves: 2
+      });
+    }
+  );
+
+  it(
+    "should keep an engine's line whole beside as much of it as can be played",
+    {},
+    () => {
+      const { session } = searching();
+      // The second move cannot be played: the pawn has left its square.
+      const [progress] = session.read(
+        "info depth 3 score cp 10 tbhits 3 pv d2d4 d2d4 e7e6"
+      );
+      assert.ok(progress?.type === "progress");
+      assert.deepEqual(
+        progress.analysis.line.map((move) => move.san),
+        ["d4"]
+      );
+      assert.deepEqual(progress.analysis.lineUci, ["d2d4", "d2d4", "e7e6"]);
+      // An engine that reads tablebases counts what it found in them.
+      assert.equal(progress.analysis.tablebaseHits, 3);
+    }
+  );
+
+  it("should ask with several limits at once, in the one order", {}, () => {
+    const { session } = greeted();
+    const game = ChessDown.fromFen(start425);
+    const options = { wdl: true, lines: 3, hashMb: 64, skillLevel: 10 };
+    const accepted = session.ask(game, {
+      gameId: "one",
+      limit: { moveTimeMs: 300, depth: 40, nodes: 20000 },
+      options,
+      fresh: true
+    });
+    assert.deepEqual(sent(accepted?.outputs ?? []), [
+      "setoption name UCI_Chess960 value true",
+      "setoption name Threads value 1",
+      "setoption name Hash value 64",
+      "setoption name MultiPV value 3",
+      "setoption name UCI_ShowWDL value true",
+      "setoption name Skill Level value 10",
+      "setoption name UCI_LimitStrength value false",
+      "ucinewgame",
+      "isready"
+    ]);
+    assert.deepEqual(sent(session.read("readyok")), [
+      `position fen ${start425}`,
+      "go depth 40 nodes 20000 movetime 300"
+    ]);
+  });
+
+  it("should ask about an earlier position of a game", {}, () => {
+    const { session } = greeted();
+    const game = played(ChessDown.fromFen(start425), "f1g3 f8g6 d2d4");
+    const accepted = session.ask(game, {
+      gameId: "one",
+      ply: 1,
+      limit: { depth: 4 }
+    });
+    assert.ok(accepted !== null);
+    assert.deepEqual(sent(session.read("readyok")), [
+      `position fen ${start425} moves f1g3`,
+      "go depth 4"
+    ]);
+    const [answered] = session.read("bestmove h7h5");
+    assert.ok(answered?.type === "answered");
+    assert.deepEqual(answered.asked, {
+      gameId: "one",
+      revision: 3,
+      ply: 1,
+      fen: game.inspect(1)?.fen
+    });
+    // A position the game does not have is no request, and nothing is asked.
+    assert.equal(
+      session.ask(game, { gameId: "one", ply: 4, limit: { depth: 4 } }),
+      null
+    );
+  });
+
+  it("should answer a game that is over without the engine", {}, () => {
+    const session = new Session();
+    const game = ChessDown.fromFen(mated);
+    assert.deepEqual(
+      session.ask(game, { gameId: "over", limit: { depth: 6 } }),
+      {
+        request: 1,
+        outputs: [
+          {
+            type: "answered",
+            request: 1,
+            asked: { gameId: "over", revision: 0, ply: 0, fen: mated },
+            answer: {
+              type: "over",
+              status: { type: "checkmate", winner: "white" },
+              evaluation: { type: "mate", winner: "white", moves: 0 }
+            }
+          }
+        ]
+      }
+    );
+    // The engine was not so much as greeted.
+    assert.deepEqual(session.start(), [{ type: "send", line: "uci" }]);
+  });
+
+  it(
+    "should take a request back, and stop the search that was for it",
+    {},
+    () => {
+      const { session, request, asked } = searching();
+      assert.deepEqual(session.cancel(request), [
+        { type: "answered", request, asked, answer: { type: "cancelled" } },
+        { type: "send", line: "stop" }
+      ]);
+      // Taken back again, or never asked, there is nothing to answer.
+      assert.deepEqual(session.cancel(request), []);
+      assert.deepEqual(session.cancel(99), []);
+      // What the engine still writes of the search is nobody's.
+      assert.deepEqual(session.read("info depth 6 score cp 61 pv d2d4"), []);
+      assert.deepEqual(session.read("bestmove d2d4"), []);
+    }
+  );
+
+  it("should fail what waits when the engine is gone", {}, () => {
+    const { session, game, request, asked } = searching();
+    const failed = {
+      type: "failed",
+      failure: { type: "gone", reason: "the engine ended" },
+      message: "the engine is gone: the engine ended"
+    };
+    assert.deepEqual(session.gone("the engine ended"), [
+      { type: "answered", request, asked, answer: failed }
+    ]);
+    // And what is asked after, at once and for the same reason.
+    assert.deepEqual(
+      session.ask(game, { gameId: "one", limit: { depth: 6 } }),
+      {
+        request: 2,
+        outputs: [{ type: "answered", request: 2, asked, answer: failed }]
+      }
+    );
+    assert.deepEqual(session.read("bestmove d2d4"), []);
+  });
+
+  it("should fail a request whose best move makes no sense", {}, () => {
+    for (const [said, failure, message] of [
+      ["bestmove e7e5", { type: "illegal", uci: "e7e5" }, /not a legal move/],
+      ["bestmove (none)", { type: "noMove" }, /named no move/],
+      ["bestmove e9e4", { type: "notAMove" }, /"e9e4" is not a move/]
+    ] as const) {
+      const { session, request } = searching();
+      const [answered] = session.read(said);
+      assert.ok(answered?.type === "answered", said);
+      assert.equal(answered.request, request);
+      assert.ok(answered.answer.type === "failed", said);
+      assert.deepEqual(answered.answer.failure, failure);
+      assert.match(answered.answer.message, message);
+    }
+  });
+
+  it("should refuse what a caller got wrong, where it was passed", {}, () => {
+    const { session } = greeted();
+    const game = ChessDown.fromFen(start425);
+    const wrong = { code: "InvalidArg" };
+    const depth = { depth: 6 };
+    // A search that nothing would end.
+    assert.throws(
+      () => session.ask(game, { gameId: "one", limit: {} }),
+      /a depth, a count of nodes or a time/
+    );
+    for (const limit of [
+      { depth: 0 },
+      { ...depth, nodes: 0 },
+      { moveTimeMs: 0 }
+    ]) {
+      assert.throws(
+        () => session.ask(game, { gameId: "one", limit }),
+        /a limit of nothing is no limit/
+      );
+    }
+    // A number that is no whole number, or below nought. Each is refused for what it is,
+    // and by its name: a part of one cut off, or a nought made of it, would be refused
+    // for something else or not at all.
+    for (const [limit, named] of [
+      [{ depth: 1.5 }, /limit\.depth must be a whole number/],
+      [{ depth: Number.NaN }, /limit\.depth must be a whole number/],
+      [{ nodes: -1 }, /limit\.nodes must be a whole number/],
+      [{ nodes: 2.5 }, /limit\.nodes must be a whole number/],
+      [{ moveTimeMs: 0.5 }, /limit\.moveTimeMs must be a whole number/],
+      [{ moveTimeMs: Infinity }, /limit\.moveTimeMs must be a whole number/]
+    ] as const) {
+      const ask = () => session.ask(game, { gameId: "one", limit });
+      assert.throws(ask, wrong);
+      assert.throws(ask, named);
+    }
+    assert.throws(
+      () => session.ask(game, { gameId: "one", ply: 0.5, limit: depth }),
+      wrong
+    );
+    for (const options of [
+      { threads: 1.5 },
+      { hashMb: -16 },
+      { lines: Number.NaN },
+      { skillLevel: 300 },
+      { elo: 1500.5 }
+    ]) {
+      assert.throws(
+        () => session.ask(game, { gameId: "one", limit: depth, options }),
+        wrong
+      );
+    }
+    assert.throws(() => session.cancel(1.5), wrong);
+    // Nothing was asked by any of that: the next request is the first.
+    assert.equal(
+      session.ask(game, { gameId: "one", limit: depth })?.request,
+      1
+    );
+  });
+});
+
+describe("what an engine can be set to", () => {
+  /** What the engine of the recordings offers, as a session hands it out. */
+  function offered() {
+    const [named] = greeted().named;
+    assert.ok(named?.type === "named");
+    return named.options;
+  }
+
+  it(
+    "should say that options fit, or the first thing that does not",
+    {},
+    () => {
+      const options = offered();
+      assert.equal(fitOptions({}, options), null);
+      assert.equal(
+        fitOptions(
+          { wdl: true, lines: 256, skillLevel: 0, elo: 3190 },
+          options
+        ),
+        null
+      );
+      assert.deepEqual(fitOptions({ threads: 64 }, options), {
+        type: "outOfRange",
+        option: "Threads",
+        value: 64,
+        min: 1,
+        max: 1
+      });
+      assert.deepEqual(fitOptions({ elo: 100 }, options), {
+        type: "outOfRange",
+        option: "UCI_Elo",
+        value: 100,
+        min: 1320,
+        max: 3190
+      });
+      assert.deepEqual(fitOptions({ tablebases: "/tablebases" }, options), {
+        type: "notOffered",
+        option: "SyzygyPath"
+      });
+      // No tablebases is said with nothing, or with no text.
+      assert.equal(fitOptions({ tablebases: "" }, options), null);
+      // With more than one thing wrong, the first in the order the options are written.
+      assert.partialDeepStrictEqual(
+        fitOptions({ threads: 64, tablebases: "/tablebases" }, options),
+        { type: "outOfRange", option: "Threads" }
+      );
+    }
+  );
+
+  it("should take what an engine offers from any hand", {}, () => {
+    // An engine that is not the recorded one: eight threads, tablebases, and a range with
+    // no end to it.
+    const other = [
+      ...offered().filter((option) => option.name !== "Threads"),
+      { name: "Threads", kind: { type: "spin", default: 1, min: 1, max: 8 } },
+      { name: "SyzygyPath", kind: { type: "text", default: "" } },
+      {
+        name: "Style",
+        kind: { type: "combo", default: "Normal", choices: ["Solid", "Normal"] }
+      }
+    ] satisfies OfferedOption[];
+    assert.equal(
+      fitOptions({ threads: 8, tablebases: "/tablebases" }, other),
+      null
+    );
+    assert.partialDeepStrictEqual(fitOptions({ threads: 9 }, other), {
+      type: "outOfRange",
+      min: 1,
+      max: 8
+    });
+    const open = [
+      ...other.filter((option) => option.name !== "Threads"),
+      {
+        name: "Threads",
+        kind: { type: "spin", default: null, min: null, max: 8 }
+      }
+    ] satisfies OfferedOption[];
+    assert.deepEqual(fitOptions({ threads: 9 }, open), {
+      type: "outOfRange",
+      option: "Threads",
+      value: 9,
+      min: null,
+      max: 8
+    });
+    // No options fit an engine that does not play Chess960.
+    assert.deepEqual(fitOptions({}, []), {
+      type: "notOffered",
+      option: "UCI_Chess960"
+    });
+  });
+
+  it("should answer from a session as the function does", {}, () => {
+    const { session, named } = greeted();
+    const [first] = named;
+    assert.ok(first?.type === "named");
+    for (const options of [
+      {},
+      { threads: 64 },
+      { elo: 100 },
+      { tablebases: "/tablebases" },
+      { wdl: true, lines: 3 }
+    ]) {
+      assert.deepEqual(
+        session.fitOptions(options),
+        fitOptions(options, first.options)
+      );
+    }
+    // Until an engine has said what it can be set to, nothing is known to fit it.
+    assert.deepEqual(new Session().fitOptions({}), {
+      type: "notOffered",
+      option: "UCI_Chess960"
+    });
+    assert.throws(() => session.fitOptions({ threads: 1.5 }), {
+      code: "InvalidArg"
+    });
+    assert.throws(() => fitOptions({ threads: 1.5 }, first.options), {
+      code: "InvalidArg"
+    });
+  });
+
+  it(
+    "should fail a request the engine cannot be set for, and send nothing",
+    {},
+    () => {
+      const { session } = greeted();
+      const game = played(ChessDown.fromFen(start425), "f1g3 f8g6");
+      const accepted = session.ask(game, {
+        gameId: "one",
+        limit: { depth: 6 },
+        options: { threads: 64 }
+      });
+      assert.deepEqual(accepted?.outputs, [
+        {
+          type: "answered",
+          request: 1,
+          asked: {
+            gameId: "one",
+            revision: 2,
+            ply: 2,
+            fen: game.snapshot().live.fen
+          },
+          answer: {
+            type: "failed",
+            failure: {
+              type: "outOfRange",
+              option: "Threads",
+              value: 64,
+              min: 1,
+              max: 1
+            },
+            message: "the engine takes 1 to 1 for Threads, and not 64"
+          }
+        }
+      ]);
     }
   );
 });

@@ -74,7 +74,38 @@ runs:
           crates/chessdown-node/*.wasi*-deferred.d.ts
           crates/chessdown-node/wasi-worker*.mjs
         if-no-files-found: error
+    - name: Build the package with an engine
+      if: ${{ !startsWith(inputs.target, 'wasm32') }}
+      shell: bash
+      env:
+        TARGET: ${{ inputs.target }}
+        FLAGS: ${{ inputs.flags }}
+      # The same crate with the feature `stocked`, into the folder of the package that has
+      # an engine: @d0paminedriven/chessdown-stocked. An engine is a program that is started,
+      # which WebAssembly cannot do, so this is built for native targets alone. It is built
+      # here and not in a job of its own: the toolchain and most of what is compiled are
+      # already in place.
+      run: >-
+        yarn workspace @d0paminedriven/chessdown napi build --platform --esm --release
+        --features stocked --package-json-path stocked/package.json --output-dir stocked
+        --target "$TARGET" $FLAGS
+    - name: Upload the package with an engine
+      if: ${{ !startsWith(inputs.target, 'wasm32') }}
+      uses: actions/upload-artifact@v6
+      with:
+        name: stocked-bindings-${{ inputs.target }}
+        path: |
+          crates/chessdown-node/stocked/chessdown-node-stocked.*.node
+          crates/chessdown-node/stocked/index.js
+          crates/chessdown-node/stocked/index.d.ts
+        if-no-files-found: error
     - name: Test what was built
       if: ${{ inputs.test == 'true' }}
       shell: bash
       run: yarn workspace @d0paminedriven/chessdown test
+    - name: Test the package with an engine
+      if: ${{ inputs.test == 'true' && !startsWith(inputs.target, 'wasm32') }}
+      shell: bash
+      # No engine is run: a stand-in writes what Stockfish wrote in the recorded
+      # conversations. The test that asks a real engine skips itself here.
+      run: yarn workspace @d0paminedriven/chessdown test:stocked

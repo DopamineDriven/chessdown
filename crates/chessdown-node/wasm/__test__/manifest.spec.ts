@@ -39,6 +39,35 @@ describe("the WebAssembly package's manifest", () => {
     assert.deepEqual(absent, []);
   });
 
+  it(
+    "should ship every file that a file it ships reaches for beside itself",
+    {},
+    () => {
+      // What is written in TypeScript is built into `dist`, a file for a file. A
+      // declaration there that names a type it cannot reach by the package's own name
+      // gets a copy of that type's file written beside it, which nothing lists.
+      const built = manifest.files.filter((file) =>
+        /^dist\/.*\.(d\.ts|js)$/.test(file)
+      );
+      assert.ok(built.length >= 5);
+      const unshipped = built.flatMap((file) =>
+        Array.from(
+          readFileSync(`wasm/${file}`, "utf8").matchAll(
+            /from "\.\/([^"]+)\.js"/g
+          ),
+          ([, name]) => name
+        )
+          .filter(
+            (name) =>
+              !shipped.has(`./dist/${name}.js`) &&
+              !shipped.has(`./dist/${name}.d.ts`)
+          )
+          .map((name) => `${file} reaches for ./${name}.js`)
+      );
+      assert.deepEqual(unshipped, []);
+    }
+  );
+
   it("should not ship the entry that looks for a native addon", {}, () => {
     for (const file of ["index.js", "index.d.ts", "browser.js"]) {
       assert.equal(manifest.files.includes(file), false, file);

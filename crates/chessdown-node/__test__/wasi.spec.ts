@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { ChessTest } from "@/__test__/chess-test.ts";
+import { SessionTest } from "@/__test__/session-test.ts";
 import {
   ChessDown,
+  Session,
   __napiBindingTarget,
+  fitOptions,
   line,
   perft,
   perftAsync,
@@ -19,9 +22,11 @@ import {
  * loads and this suite skips itself.
  *
  * The rules are the same Rust compiled another way, so what is held here is the same
- * fixtures: every scripted game line for line, and every start.
+ * fixtures: every scripted game line for line, every start, and every conversation with an
+ * engine.
  */
 const chessTest = new ChessTest();
+const sessionTest = new SessionTest();
 const skip =
   __napiBindingTarget === "native"
     ? "the native addon is loaded; run yarn test:wasi"
@@ -88,6 +93,64 @@ describe("wasm32-wasi build", { skip }, () => {
   // On wasm the promise form runs on a worker thread over shared memory.
   it("should count off the main thread as it does on it", {}, async () => {
     assert.equal(await perftAsync(startFen(518), 4), 197281);
+  });
+
+  it(
+    "should come to every line of every conversation with an engine",
+    {},
+    () => {
+      const sessions = sessionTest.sessions;
+      assert.equal(sessions.length, 5);
+      for (const scripted of sessions) {
+        for (const { line, expected, actual } of sessionTest.converse(
+          { ChessDown, Session },
+          scripted
+        )) {
+          assert.deepEqual(actual, expected, `sessions.tsv line ${line}`);
+        }
+      }
+    }
+  );
+
+  it("should hand a session's answers over whole", {}, () => {
+    const session = new Session();
+    assert.deepEqual(session.start(), [{ type: "send", line: "uci" }]);
+    session.read("option name UCI_Chess960 type check default false");
+    session.read("option name Threads type spin default 1 min 1 max 1");
+    const [named] = session.read("uciok");
+    assert.deepEqual(named, {
+      type: "named",
+      name: null,
+      author: null,
+      options: [
+        { name: "UCI_Chess960", kind: { type: "check", default: false } },
+        { name: "Threads", kind: { type: "spin", default: 1, min: 1, max: 1 } }
+      ]
+    });
+    assert.ok(named?.type === "named");
+    // What a session says of its engine, the function says of what the engine offered.
+    for (const options of [{}, { threads: 2 }, { lines: 3 }]) {
+      assert.deepEqual(
+        session.fitOptions(options),
+        fitOptions(options, named.options)
+      );
+    }
+    assert.deepEqual(session.fitOptions({ threads: 2 }), {
+      type: "outOfRange",
+      option: "Threads",
+      value: 2,
+      min: 1,
+      max: 1
+    });
+    // A caller's mistake is thrown here as on the native build.
+    const game = ChessDown.start(518);
+    assert.throws(() => session.ask(game, { gameId: "one", limit: {} }), {
+      code: "InvalidArg"
+    });
+    assert.equal(
+      session.ask(game, { gameId: "one", ply: 1, limit: { depth: 4 } }),
+      null
+    );
   });
 
   it("should answer from the class as from the functions", {}, async () => {

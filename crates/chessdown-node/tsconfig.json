@@ -29,7 +29,7 @@
       "ES2024.Object",
       "ESNext.Iterator",
       "ESNext.AsyncIterable",
-      "ESNext.Collection",
+      "ESNext.Collection","ES2026",
       "ES2018.AsyncIterable"
     ]
   },

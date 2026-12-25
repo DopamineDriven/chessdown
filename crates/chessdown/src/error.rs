@@ -117,3 +117,42 @@ pub enum PositionError {
   #[error("no pawn can have just passed over {0} by moving two squares")]
   EnPassant(Square),
 }
+
+/// Why a search has nothing to end it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+pub enum LimitError {
+  /// No depth, no count of nodes and no time was given.
+  #[error("a search needs a depth, a count of nodes or a time to end by itself")]
+  NoLimit,
+  /// One of them was nought, which an engine takes for no limit at all.
+  #[error("a limit of nothing is no limit to an engine, which then searches until it is stopped")]
+  Zero,
+}
+
+/// Why an engine cannot be set as it was asked to be, by what it says it can be set to.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum OptionError {
+  /// The engine has no such option, or has one of that name that is another kind of
+  /// thing: a number where a switch was meant.
+  #[error("the engine has no option {option} to set")]
+  NotOffered { option: String },
+  /// The engine has the option and does not take this value for it. An end of the range
+  /// the engine did not give is `None`.
+  #[error("the engine takes {} for {option}, and not {value}", range(*.min, *.max))]
+  OutOfRange {
+    option: String,
+    value: i64,
+    min: Option<i64>,
+    max: Option<i64>,
+  },
+}
+
+/// A range of numbers in words, for an error's text.
+fn range(min: Option<i64>, max: Option<i64>) -> String {
+  match (min, max) {
+    (Some(min), Some(max)) => format!("{min} to {max}"),
+    (Some(min), None) => format!("{min} or more"),
+    (None, Some(max)) => format!("{max} or less"),
+    (None, None) => "any number".to_owned(),
+  }
+}

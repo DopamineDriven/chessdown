@@ -77,6 +77,155 @@ export declare class ChessDown {
   static scharnaglOf(fen: string): number | null
 }
 
+/**
+ * A conversation with one engine, with no engine in it.
+ *
+ * A session is told what happens, each thing as it happens: what a caller asks, each line
+ * the engine wrote, and that the engine is gone. To each it answers with a list of what to
+ * do: lines to send to the engine, in order, and what there is to tell the caller. Whatever
+ * holds the engine does the sending and the reading, and that is all it has to do.
+ *
+ * One position is searched at a time, and requests wait their turn. Every request is
+ * answered once, with the game and the position it was asked about beside the answer.
+ *
+ * One session is for one running engine, from its first line to its last.
+ */
+export declare class Session {
+  /** A conversation in which nothing has been said. */
+  constructor()
+  /**
+   * Greets the engine, if it has not been. The first request does this by itself, so it is
+   * for a caller that wants the engine's name before it asks anything.
+   */
+  start(): Array<SessionOutput>
+  /**
+   * Asks what the engine finds in a position of a game. Gives the request's number and what
+   * to do about it now, or `null` when the game has no such position, and then nothing was
+   * asked. The game may go on at once: the request is about the game as it stood.
+   */
+  ask(game: ChessDown, ask: Ask): Accepted | null
+  /**
+   * Takes a request back, by its number. It is answered at once, as cancelled, and nothing
+   * more is said of it. A search that was running for it is told to stop. A request that
+   * has its answer already, or that there never was, is left alone.
+   */
+  cancel(request: number): Array<SessionOutput>
+  /**
+   * Hears one line the engine wrote, without the end of the line. A line nothing waits for
+   * is passed over.
+   */
+  read(line: string): Array<SessionOutput>
+  /**
+   * Hears that the engine is gone, and why: its program ended, or it stopped answering,
+   * which only what holds the engine can notice. Every request that waits is answered as
+   * failed, and so is every one asked after. Nothing more is sent.
+   */
+  gone(reason: string): Array<SessionOutput>
+  /**
+   * Whether the engine of this session can be set to these options. It is the function
+   * `fitOptions`, asked about what this engine said it can be set to. Until the engine is
+   * named that is nothing, and no options fit.
+   */
+  fitOptions(options: EngineOptions): Unsupported | null
+}
+
+/**
+ * A request a session has taken: the number it gave the request, and what to do about it
+ * now. That is lines to send, when the engine can be told at once, and the answer itself
+ * for a game that is over, an engine that is gone, or one that cannot be set as asked.
+ */
+export interface Accepted {
+  /**
+   * The request's number, which comes with everything the session says of it. A session
+   * numbers its requests from 1.
+   */
+  request: number
+  outputs: Array<SessionOutput>
+}
+
+/**
+ * What an engine found in one position: how the position stands, the move the engine would
+ * play, and the line of play it expects.
+ */
+export interface Analysis {
+  /**
+   * How many plies deep the search went. For what was found, this is how deep it got, and
+   * is how a search that reached the depth it was asked for is told from one cut short.
+   */
+  depth: number | null
+  /** The deepest it looked along any one line. */
+  selectiveDepth: number | null
+  evaluation: Evaluation | null
+  /** Whether the evaluation is the search's own or only a bound on it. */
+  bound: ScoreBound
+  odds: Odds | null
+  /** How many positions the search looked at. */
+  nodes: number | null
+  nodesPerSecond: number | null
+  /** How full the engine's table of positions was, in thousandths. */
+  hashFull: number | null
+  /** How many positions were found in endgame tablebases. */
+  tablebaseHits: number | null
+  /** How long the search ran, in milliseconds. */
+  elapsedMs: number | null
+  /**
+   * The move the engine would play, once the search has ended. It need not be the first
+   * move of `line`: an engine held below its strength reports the line it thinks best and
+   * then plays another move on purpose.
+   */
+  best: Described | null
+  /**
+   * The line of play the engine expects, as far as each move can be played. Where a line
+   * stops being legal this stops with it, and is shorter than `lineUci`.
+   */
+  line: Array<Described>
+  /** The same line as the engine wrote it, whole. */
+  lineUci: Array<string>
+}
+
+/** The answer to a request. */
+export type Answer =
+  | { type: 'found'; engine: string | null; analysis: Analysis }
+  | { type: 'over'; status: Status; evaluation: Evaluation }
+  | { type: 'cancelled' }
+  | { type: 'failed'; failure: Failure; message: string }
+
+/** What is asked of an engine: what it finds in one position of a game. */
+export interface Ask {
+  /**
+   * The caller's name for the game. It comes back with the answer, and an engine is told
+   * of a new game when it is not the name of the game before.
+   */
+  gameId: string
+  /** Which position: the one after so many moves. Left out, the one the game has reached. */
+  ply?: number
+  /** How far the engine is to search. */
+  limit: Limit
+  /** What the engine is to be set to for this search. Left out, as it starts. */
+  options?: EngineOptions
+  /**
+   * Whether the engine is to forget what it has searched before. Two searches of a
+   * position need not agree otherwise, even to the same depth.
+   */
+  fresh?: boolean
+}
+
+/**
+ * What a request was about, as it was when it was asked. It comes with everything a
+ * session says of the request, so that an answer is never taken for one about a game that
+ * has moved on: `gameId` and `revision` are those of a game's snapshot.
+ */
+export interface Asked {
+  /** The caller's name for the game. */
+  gameId: string
+  /** The game's revision when it was asked. */
+  revision: number
+  /** How many moves led to the position. */
+  ply: number
+  /** The position. */
+  fen: string
+}
+
 export type Color = 'white' | 'black'
 
 /** A legal move told in full, in the position it is played in. */
@@ -104,6 +253,54 @@ export interface Described {
 /** Why a game is drawn without anyone saying so. */
 export type DrawReason = 'stalemate' | 'insufficientMaterial' | 'fivefoldRepetition' | 'seventyFiveMoves'
 
+/**
+ * What an engine is set to before it searches. Anything left out is as Stockfish starts:
+ * one thread, a table of 16 megabytes, one line, no odds, and its full strength.
+ *
+ * `UCI_Chess960` is always turned on and is no option here: without it an engine writes a
+ * castle as the king moving two squares, which is no move in this library.
+ */
+export interface EngineOptions {
+  /** How many threads search. With more than one, two searches of a position need not agree. */
+  threads?: number
+  /** The size of the engine's table of positions, in megabytes. */
+  hashMb?: number
+  /** How many lines of play the engine reports, its best first. */
+  lines?: number
+  /** Whether the engine says how it expects the game to end, as well as a score. */
+  wdl?: boolean
+  /** How well the engine plays, from 0 to 20, which is its best. */
+  skillLevel?: number
+  /** A rating the engine is held to. Left out, it plays as well as its skill level allows. */
+  elo?: number
+  /** Where endgame tablebases are, for an engine that reads them. Left out or empty, none. */
+  tablebases?: string
+}
+
+/** How a position stands, from White's side. */
+export type Evaluation =
+  | { type: 'centipawns'; value: number }
+  | { type: 'mate'; winner: Color; moves: number }
+
+/** Why a request has no answer. */
+export type Failure =
+  | { type: 'gone'; reason: string }
+  | { type: 'noMove' }
+  | { type: 'notAMove' }
+  | { type: 'illegal'; uci: string }
+  | { type: 'notOffered'; option: string }
+  | { type: 'outOfRange'; option: string; value: number; min: number | null; max: number | null }
+
+/**
+ * Whether an engine can be set to these options, by what it said it can be set to: `null`
+ * when it can, and otherwise the first thing that is wrong, in the order the options are
+ * written to an engine. `offered` is what a session hands out when its engine is named.
+ *
+ * An engine says nothing when it is sent a value it does not take, so nothing but this would
+ * notice. No options fit an engine that does not offer `UCI_Chess960`.
+ */
+export declare function fitOptions(options: EngineOptions, offered: Array<OfferedOption>): Unsupported | null
+
 /** A game as it stands: its start, the moves that stand, and the position it has reached. */
 export interface GameSnapshot {
   /**
@@ -124,6 +321,23 @@ export interface GameSnapshot {
 }
 
 /**
+ * How far a search goes before it ends by itself: so many plies deep, so many positions
+ * looked at, so many milliseconds, or more than one of these. With several, the search ends
+ * at the first it reaches, so a depth can be asked for with a time it may not outlast.
+ *
+ * At least one has to be given, and none may be nought: an engine takes a search with no
+ * limit, or a limit of nothing, for one to go on until it is stopped.
+ */
+export interface Limit {
+  /** So many plies deep. */
+  depth?: number
+  /** So many positions looked at. */
+  nodes?: number
+  /** So many milliseconds, as a whole number. */
+  moveTimeMs?: number
+}
+
+/**
  * A line of moves from a position, each told in full: its notation, its squares, what it
  * took, and the position after it. The moves are written as an engine writes them, so this
  * is how an engine's line is shown without playing it into a game.
@@ -140,6 +354,33 @@ export type MoveKind =
   | { type: 'normal' }
   | { type: 'enPassant'; pawn: Square }
   | { type: 'castle'; wing: Wing; kingTo: Square; rookFrom: Square; rookTo: Square }
+
+/** How an engine expects a game to end, in thousandths. */
+export interface Odds {
+  /** That White wins. */
+  white: number
+  draw: number
+  /** That Black wins. */
+  black: number
+}
+
+/**
+ * What kind of thing an option of an engine is, and what the engine says of its values. A
+ * part the engine left out, or wrote as something it is not, is `null`.
+ */
+export type OfferedKind =
+  | { type: 'check'; default: boolean | null }
+  | { type: 'spin'; default: number | null; min: number | null; max: number | null }
+  | { type: 'combo'; default: string | null; choices: Array<string> }
+  | { type: 'button' }
+  | { type: 'text'; default: string | null }
+
+/** One thing an engine says it can be set to. */
+export interface OfferedOption {
+  /** The option's name as the engine wrote it, which may be of several words. */
+  name: string
+  kind: OfferedKind
+}
 
 /**
  * How many ways a game can go on from a position for `depth` moves, each side's counted
@@ -193,6 +434,19 @@ export type Role = 'pawn' | 'knight' | 'bishop' | 'rook' | 'queen' | 'king'
 /** The number of the start a FEN holds, or `null` when it holds some other position. */
 export declare function scharnaglOf(fen: string): number | null
 
+/**
+ * Whether a score is the search's own, or only a bound on it: at least so much for White,
+ * or at most.
+ */
+export type ScoreBound = 'exact' | 'lower' | 'upper'
+
+/** What a session answers with: a line for the engine, or something for the caller. */
+export type SessionOutput =
+  | { type: 'send'; line: string }
+  | { type: 'named'; name: string | null; author: string | null; options: Array<OfferedOption> }
+  | { type: 'progress'; request: number; asked: Asked; rank: number; analysis: Analysis }
+  | { type: 'answered'; request: number; asked: Asked; answer: Answer }
+
 /** A square by its name, from `a1` to `h8`. */
 export type Square = 'a1' | 'b1' | 'c1' | 'd1' | 'e1' | 'f1' | 'g1' | 'h1' | 'a2' | 'b2' | 'c2' | 'd2' | 'e2' | 'f2' | 'g2' | 'h2' | 'a3' | 'b3' | 'c3' | 'd3' | 'e3' | 'f3' | 'g3' | 'h3' | 'a4' | 'b4' | 'c4' | 'd4' | 'e4' | 'f4' | 'g4' | 'h4' | 'a5' | 'b5' | 'c5' | 'd5' | 'e5' | 'f5' | 'g5' | 'h5' | 'a6' | 'b6' | 'c6' | 'd6' | 'e6' | 'f6' | 'g6' | 'h6' | 'a7' | 'b7' | 'c7' | 'd7' | 'e7' | 'f7' | 'g7' | 'h7' | 'a8' | 'b8' | 'c8' | 'd8' | 'e8' | 'f8' | 'g8' | 'h8'
 
@@ -211,6 +465,11 @@ export type Status =
   | { type: 'ongoing' }
   | { type: 'checkmate'; winner: Color }
   | { type: 'draw'; reason: DrawReason }
+
+/** Why an engine cannot be set as it was asked to be, by what it says it can be set to. */
+export type Unsupported =
+  | { type: 'notOffered'; option: string }
+  | { type: 'outOfRange'; option: string; value: number; min: number | null; max: number | null }
 
 /**
  * The way a king castles: `king` toward the h-file, written `O-O`, and `queen` toward the

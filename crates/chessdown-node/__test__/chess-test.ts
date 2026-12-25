@@ -42,7 +42,9 @@ export class ChessTest extends WorkupService {
     return {
       "games.tsv": "__test__/fixtures/games.tsv",
       "games.pgn": "__test__/fixtures/games.pgn",
-      "starts.tsv": "__test__/fixtures/starts.tsv"
+      "starts.tsv": "__test__/fixtures/starts.tsv",
+      "sessions.tsv": "__test__/fixtures/sessions.tsv",
+      "stockfish.txt": "__test__/fixtures/stockfish.txt"
     } as const;
   }
 
@@ -149,7 +151,7 @@ export class ChessTest extends WorkupService {
     return this.fixtureLines("games.pgn").join("\n");
   }
 
-  private status(status: Status) {
+  protected status(status: Status) {
     switch (status.type) {
       case "ongoing":
         return "ongoing";
@@ -172,7 +174,7 @@ export class ChessTest extends WorkupService {
   }
 
   /** A move as field 13 of a line has it. */
-  private lastMove(move: Described | null) {
+  protected lastMove(move: Described | null) {
     if (move === null) return "-";
     const captured =
       move.captured === null ? "-" : this.roleLetters[move.captured];

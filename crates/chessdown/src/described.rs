@@ -85,6 +85,19 @@ impl Position {
       .collect()
   }
 
+  /// A line of moves from this position, each told in full in the position the one before it
+  /// gave. A move that cannot be played ends the line, and what was told before it stands.
+  pub fn described_line(&self, moves: &[Move]) -> Vec<Described> {
+    moves
+      .iter()
+      .scan(*self, |position, mv| {
+        let told = position.describe(*mv).ok()?;
+        *position = told.after;
+        Some(told)
+      })
+      .collect()
+  }
+
   /// One legal move told in full.
   pub fn describe(&self, mv: Move) -> Result<Described, IllegalMove> {
     let legals = self.legals();

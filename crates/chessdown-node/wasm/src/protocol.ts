@@ -131,6 +131,46 @@ export type PageVerbs = {
 /** Which build answered. */
 export type Target = Binding["__napiBindingTarget"];
 
+/** A conversation with an engine, as the build has it: it holds no engine. */
+type Session = InstanceType<Binding["Session"]>;
+
+/** What a session answers with: a line for the engine, or something for the caller. */
+export type SessionOutput = ReturnType<Session["read"]>[number];
+
+/** What is asked of an engine about a game, as the build takes it. */
+type BuildAsk = Parameters<Session["ask"]>[1];
+
+/**
+ * What is asked of an engine about the game the worker holds: everything
+ * the build takes but the game's name, which the worker has.
+ */
+export type Ask = Rm<BuildAsk, "gameId">;
+
+/** A request a session has taken: its number, and what to do about it now. */
+export type Accepted = NonNullable<ReturnType<Session["ask"]>>;
+
+/** What an engine is set to before it searches. */
+export type EngineOptions = Parameters<Session["fitOptions"]>[0];
+
+/** Why an engine cannot be set as it was asked to be. */
+export type Unsupported = NonNullable<ReturnType<Session["fitOptions"]>>;
+
+/**
+ * The build's conversation with an engine, as a page has it: each verb
+ * answers with a promise, and `ask` is about the game the worker holds.
+ */
+export interface SessionVerbs {
+  start(): Promise<SessionOutput[]>;
+  ask(ask: Ask): Promise<Accepted | null>;
+  cancel(request: number): Promise<SessionOutput[]>;
+  read(line: string): Promise<SessionOutput[]>;
+  gone(reason: string): Promise<SessionOutput[]>;
+  fitOptions(options: EngineOptions): Promise<Unsupported | null>;
+}
+
+/** The verbs of the conversation with an engine. */
+export type SessionKeys = keyof SessionVerbs;
+
 export namespace Wire {
   export namespace PageToWorker {
     /**
@@ -146,6 +186,20 @@ export namespace Wire {
         args: VerbArgs<K>;
       } & (K extends BeginKeys ? Named : unknown);
     }[WorkerKeys];
+
+    /**
+     * One thing told to the worker's conversation with an engine, a verb
+     * for each, so that the verb says what `args` are.
+     */
+    export type Told = {
+      [K in SessionKeys]: {
+        type: "told";
+        /** Pairs what comes of it with the telling. */
+        id: number;
+        verb: K;
+        args: Parameters<SessionVerbs[K]>;
+      };
+    }[SessionKeys];
   }
 
   export namespace WorkerToPage {
@@ -173,13 +227,23 @@ export namespace Wire {
       id: number;
       message: string;
     }
+    /** What came of one thing told to the conversation with an engine. */
+    export type Came = {
+      [K in SessionKeys]: {
+        type: "came";
+        id: number;
+        verb: K;
+        value: Awaited<ReturnType<SessionVerbs[K]>>;
+      };
+    }[SessionKeys];
   }
 
-  export type PageToWorker = PageToWorker.Call;
+  export type PageToWorker = PageToWorker.Call | PageToWorker.Told;
 
   export type WorkerToPage =
     | WorkerToPage.Ready
     | WorkerToPage.Broken
     | WorkerToPage.Answer
-    | WorkerToPage.Failed;
+    | WorkerToPage.Failed
+    | WorkerToPage.Came;
 }

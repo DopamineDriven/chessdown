@@ -2,9 +2,10 @@
 
 //! `@d0paminedriven/chessdown`: Chess960 for Node.
 //!
-//! This crate is the Node-API surface: this file holds the class and the functions,
-//! `types.rs` the values that cross to JavaScript, and `square.rs` the 64 squares by name. The
-//! rules are the `chessdown` crate's, which knows nothing about Node.
+//! This crate is the Node-API surface: this file holds the classes and the functions,
+//! `types.rs` the values of a game that cross to JavaScript, `engine.rs` those of a
+//! conversation with an engine, and `square.rs` the 64 squares by name. The rules are the
+//! `chessdown` crate's, which knows nothing about Node.
 //!
 //! A move that cannot be played is an answer and not an error: `play` gives back why. What is
 //! thrown is a caller's mistake, such as a start numbered 1200 or a FEN that holds no position.
@@ -12,18 +13,36 @@
 //! Everything answers at once, on the thread it is called on: a move is a few microseconds.
 //! Only [`perft`] has a twin that returns a promise, since a deep count can take seconds.
 //!
-//! What a function does, the class does too. The functions that are asked about a position
+//! What a function does, a class does too. The functions that are asked about a position
 //! are methods of a game, which answer about the position the game has reached. The two that
-//! are asked about no position are on the class itself.
+//! are asked about no position are on the class itself. And the one that is asked about an
+//! engine is a method of a session, which answers about the engine it is talking to.
+//!
+//! A [`Session`] talks to no engine itself. It says what to send one and what its lines
+//! mean, and whatever holds the engine does the sending and the reading.
+//!
+//! With the feature `stocked` there is something here that holds one: `Engine`, in
+//! `stocked.rs`, which runs an engine as a program. That is the package
+//! `@d0paminedriven/chessdown-stocked`, built from this crate for native targets alone,
+//! since a program cannot be started from WebAssembly.
 
 use napi::bindgen_prelude::{AsyncTask, Error, PromiseRaw, Result};
 use napi::{Env, Task};
 use napi_derive::napi;
 
+mod engine;
 mod square;
+#[cfg(feature = "stocked")]
+mod stocked;
 mod types;
 
+pub use engine::{
+  Accepted, Analysis, Answer, Ask, Asked, EngineOptions, Evaluation, Failure, Limit, Odds,
+  OfferedKind, OfferedOption, ScoreBound, SessionOutput, Unsupported,
+};
 pub use square::Square;
+#[cfg(feature = "stocked")]
+pub use stocked::{Answered, Engine, EngineCommand, EngineSettings, Named, Progress};
 pub use types::{
   Color, Described, DrawReason, GameSnapshot, Line, MoveKind, PgnTag, Play, PositionView,
   Rejection, Role, Status, Wing,
@@ -52,6 +71,20 @@ fn whole(value: f64, name: &str, least: u32, most: u32) -> Result<u32> {
   }
   // Checked above to be a whole number in range, so the conversion keeps its value.
   Ok(value as u32)
+}
+
+/// A JS number that has to be a whole number from nought up, of any size a JS number holds
+/// exactly. A fraction, a number below nought, `NaN` and `Infinity` are refused.
+fn whole_count(value: f64, name: &str) -> Result<u64> {
+  // The largest is a whole number a JS number holds, so it is itself as one.
+  let fits = value.is_finite() && value.fract() == 0.0 && value >= 0.0 && value <= SAFE as f64;
+  if !fits {
+    return Err(invalid(format!(
+      "{name} must be a whole number from 0 to {SAFE}"
+    )));
+  }
+  // Checked above to be a whole number in range, so the conversion keeps its value.
+  Ok(value as u64)
 }
 
 /// The start a number names.
@@ -192,7 +225,7 @@ pub fn perft_async(fen: String, depth: f64) -> Result<AsyncTask<PerftTask>> {
 /// nothing.
 #[napi]
 pub struct ChessDown {
-  game: chessdown::Game,
+  pub(crate) game: chessdown::Game,
 }
 
 #[napi]
@@ -319,5 +352,113 @@ impl ChessDown {
   #[napi]
   pub fn scharnagl_of(fen: String) -> Result<Option<u32>> {
     scharnagl_of(fen)
+  }
+}
+
+// ── A conversation with an engine ───────────────────────────────────────────────────────────
+
+/// Whether an engine can be set to these options, by what it said it can be set to: `null`
+/// when it can, and otherwise the first thing that is wrong, in the order the options are
+/// written to an engine. `offered` is what a session hands out when its engine is named.
+///
+/// An engine says nothing when it is sent a value it does not take, so nothing but this would
+/// notice. No options fit an engine that does not offer `UCI_Chess960`.
+#[napi]
+pub fn fit_options(
+  options: EngineOptions,
+  offered: Vec<OfferedOption>,
+) -> Result<Option<Unsupported>> {
+  let offered: Vec<chessdown::OfferedOption> = offered.into_iter().map(Into::into).collect();
+  Ok(options.read()?.fit(&offered).err().map(Into::into))
+}
+
+/// A conversation with one engine, with no engine in it.
+///
+/// A session is told what happens, each thing as it happens: what a caller asks, each line
+/// the engine wrote, and that the engine is gone. To each it answers with a list of what to
+/// do: lines to send to the engine, in order, and what there is to tell the caller. Whatever
+/// holds the engine does the sending and the reading, and that is all it has to do.
+///
+/// One position is searched at a time, and requests wait their turn. Every request is
+/// answered once, with the game and the position it was asked about beside the answer.
+///
+/// One session is for one running engine, from its first line to its last.
+#[napi]
+pub struct Session {
+  session: chessdown::Session,
+}
+
+impl Default for Session {
+  fn default() -> Self {
+    Session::new()
+  }
+}
+
+#[napi]
+impl Session {
+  /// A conversation in which nothing has been said.
+  #[napi(constructor)]
+  pub fn new() -> Self {
+    Session {
+      session: chessdown::Session::new(),
+    }
+  }
+
+  /// Greets the engine, if it has not been. The first request does this by itself, so it is
+  /// for a caller that wants the engine's name before it asks anything.
+  #[napi]
+  pub fn start(&mut self) -> Vec<SessionOutput> {
+    engine::outputs(&self.session.start())
+  }
+
+  /// Asks what the engine finds in a position of a game. Gives the request's number and what
+  /// to do about it now, or `null` when the game has no such position, and then nothing was
+  /// asked. The game may go on at once: the request is about the game as it stood.
+  #[napi]
+  pub fn ask(&mut self, game: &ChessDown, ask: Ask) -> Result<Option<Accepted>> {
+    let ask = ask.read()?;
+    let made = self.session.ask(ask.request(&game.game));
+    Ok(made.map(|(request, outputs)| Accepted {
+      request: request.into(),
+      outputs: engine::outputs(&outputs),
+    }))
+  }
+
+  /// Takes a request back, by its number. It is answered at once, as cancelled, and nothing
+  /// more is said of it. A search that was running for it is told to stop. A request that
+  /// has its answer already, or that there never was, is left alone.
+  #[napi]
+  pub fn cancel(&mut self, request: f64) -> Result<Vec<SessionOutput>> {
+    let request = whole(request, "request", 0, u32::MAX)?;
+    Ok(engine::outputs(&self.session.cancel(request.into())))
+  }
+
+  /// Hears one line the engine wrote, without the end of the line. A line nothing waits for
+  /// is passed over.
+  #[napi]
+  pub fn read(&mut self, line: String) -> Vec<SessionOutput> {
+    engine::outputs(&self.session.read(&line))
+  }
+
+  /// Hears that the engine is gone, and why: its program ended, or it stopped answering,
+  /// which only what holds the engine can notice. Every request that waits is answered as
+  /// failed, and so is every one asked after. Nothing more is sent.
+  #[napi]
+  pub fn gone(&mut self, reason: String) -> Vec<SessionOutput> {
+    engine::outputs(&self.session.gone(&reason))
+  }
+
+  /// Whether the engine of this session can be set to these options. It is the function
+  /// `fitOptions`, asked about what this engine said it can be set to. Until the engine is
+  /// named that is nothing, and no options fit.
+  #[napi]
+  pub fn fit_options(&self, options: EngineOptions) -> Result<Option<Unsupported>> {
+    Ok(
+      options
+        .read()?
+        .fit(self.session.offered())
+        .err()
+        .map(Into::into),
+    )
   }
 }

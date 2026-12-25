@@ -1,5 +1,7 @@
 import type {
   PageVerbs,
+  SessionKeys,
+  SessionVerbs,
   Target,
   VerbArgs,
   VerbRT,
@@ -8,19 +10,26 @@ import type {
 } from "./protocol.ts";
 
 export type {
+  Accepted,
+  Ask,
   AsyncGameKeys,
   BeginKeys,
   ClassKeys,
+  EngineOptions,
   GameKeys,
   Meant,
   Named,
   PageKeys,
   PageVerbs,
+  SessionKeys,
+  SessionOutput,
+  SessionVerbs,
   Snapshot,
   Stale,
   SyncGameKeys,
   TableKeys,
   Target,
+  Unsupported,
   VerbArgs,
   VerbRT,
   Wire,
@@ -36,6 +45,14 @@ interface Settle<T> {
 /** The calls still waiting, by the verb the worker runs, so that an answer's verb says what it settles. */
 type Waiting = {
   [K in WorkerKeys]: Map<number, Settle<VerbRT<K>>>;
+};
+
+/** What a verb of the conversation with an engine gives. */
+type Came<K extends SessionKeys> = Awaited<ReturnType<SessionVerbs[K]>>;
+
+/** What was told to the conversation with an engine and is still waited on, by its verb. */
+type Telling = {
+  [K in SessionKeys]: Map<number, Settle<Came<K>>>;
 };
 
 /**
@@ -59,6 +76,13 @@ type Waiting = {
 export class ChessWorker implements PageVerbs {
   /** Resolves with the build's name once the worker can answer; rejects if it cannot start. */
   public readonly ready: Promise<Target>;
+  /**
+   * Resolves once the worker has ended, with why: it could not start, or
+   * `terminate` was called. It does not reject. Whatever waits on something
+   * the worker would have said later hears here that it will not be said.
+   */
+  public readonly closed: Promise<Error>;
+  private readonly closing = Promise.withResolvers<Error>();
   private readonly worker: Worker;
   private readonly waiting = {
     start: new Map<number, Settle<VerbRT<"start">>>(),
@@ -74,6 +98,67 @@ export class ChessWorker implements PageVerbs {
     line: new Map<number, Settle<VerbRT<"line">>>(),
     perft: new Map<number, Settle<VerbRT<"perft">>>()
   } satisfies Waiting;
+  private readonly telling = {
+    start: new Map<number, Settle<Came<"start">>>(),
+    ask: new Map<number, Settle<Came<"ask">>>(),
+    cancel: new Map<number, Settle<Came<"cancel">>>(),
+    read: new Map<number, Settle<Came<"read">>>(),
+    gone: new Map<number, Settle<Came<"gone">>>(),
+    fitOptions: new Map<number, Settle<Came<"fitOptions">>>()
+  } satisfies Telling;
+  /**
+   * The worker's conversation with an engine: the build's `Session`, each
+   * verb answered by a promise, with `ask` asked about the game the worker
+   * holds. It holds no engine and sends nothing: it says what to send one,
+   * and what the engine's lines mean. `Engine`, in the entry beside this
+   * one, is what holds an engine and has this conversation with it.
+   */
+  // Named, and not left to be worked out, as the verbs below are: worked out, it is the
+  // whole shape of what the build gives.
+  public readonly session: SessionVerbs = {
+    start: () =>
+      this.ask(this.telling.start, (id) => ({
+        type: "told",
+        id,
+        verb: "start",
+        args: []
+      })),
+    ask: (...args) =>
+      this.ask(this.telling.ask, (id) => ({
+        type: "told",
+        id,
+        verb: "ask",
+        args
+      })),
+    cancel: (...args) =>
+      this.ask(this.telling.cancel, (id) => ({
+        type: "told",
+        id,
+        verb: "cancel",
+        args
+      })),
+    read: (...args) =>
+      this.ask(this.telling.read, (id) => ({
+        type: "told",
+        id,
+        verb: "read",
+        args
+      })),
+    gone: (...args) =>
+      this.ask(this.telling.gone, (id) => ({
+        type: "told",
+        id,
+        verb: "gone",
+        args
+      })),
+    fitOptions: (...args) =>
+      this.ask(this.telling.fitOptions, (id) => ({
+        type: "told",
+        id,
+        verb: "fitOptions",
+        args
+      }))
+  };
   /** What this page's names for its games begin with: 64 bits no other page will have drawn. */
   private readonly origin = Array.from(
     crypto.getRandomValues(new Uint32Array(2)),
@@ -90,6 +175,7 @@ export class ChessWorker implements PageVerbs {
   constructor(url: string | URL = new URL("./worker.js", import.meta.url)) {
     const starting = Promise.withResolvers<Target>();
     this.ready = starting.promise;
+    this.closed = this.closing.promise;
     this.worker = new Worker(url, { type: "module" });
     this.worker.addEventListener(
       "message",
@@ -104,6 +190,9 @@ export class ChessWorker implements PageVerbs {
             break;
           case "answer":
             this.settle(data);
+            break;
+          case "came":
+            this.hear(data);
             break;
           case "failed":
             this.fail(data.id, new Error(data.message));
@@ -323,6 +412,23 @@ export class ChessWorker implements PageVerbs {
     }
   }
 
+  private hear(data: Wire.WorkerToPage.Came) {
+    switch (data.verb) {
+      case "start":
+        return this.take(this.telling.start, data.id)?.resolve(data.value);
+      case "ask":
+        return this.take(this.telling.ask, data.id)?.resolve(data.value);
+      case "cancel":
+        return this.take(this.telling.cancel, data.id)?.resolve(data.value);
+      case "read":
+        return this.take(this.telling.read, data.id)?.resolve(data.value);
+      case "gone":
+        return this.take(this.telling.gone, data.id)?.resolve(data.value);
+      case "fitOptions":
+        return this.take(this.telling.fitOptions, data.id)?.resolve(data.value);
+    }
+  }
+
   private take<T>(calls: Map<number, Settle<T>>, id: number) {
     const call = calls.get(id);
     calls.delete(id);
@@ -330,7 +436,10 @@ export class ChessWorker implements PageVerbs {
   }
 
   private fail(id: number, error: Error) {
-    for (const calls of Object.values(this.waiting)) {
+    for (const calls of [
+      ...Object.values(this.waiting),
+      ...Object.values(this.telling)
+    ]) {
       calls.get(id)?.reject(error);
       calls.delete(id);
     }
@@ -338,7 +447,11 @@ export class ChessWorker implements PageVerbs {
 
   private end(error: Error) {
     this.ended = error;
-    for (const calls of Object.values(this.waiting)) {
+    this.closing.resolve(error);
+    for (const calls of [
+      ...Object.values(this.waiting),
+      ...Object.values(this.telling)
+    ]) {
       for (const call of calls.values()) call.reject(error);
       calls.clear();
     }

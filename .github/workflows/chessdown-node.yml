@@ -1,4 +1,5 @@
-# CI for @d0paminedriven/chessdown (crates/chessdown-node).
+# CI for @d0paminedriven/chessdown, @d0paminedriven/chessdown-stocked and
+# @d0paminedriven/chessdown-wasm (crates/chessdown-node).
 #
 # GitHub only runs workflows from this directory, so this file holds the triggers and the
 # job graph and nothing else. What each job does lives with the package, as composite
@@ -20,6 +21,7 @@ on:
       - "**"
     paths:
       - crates/chessdown-node/**
+      - crates/chessdown-engine/**
       - crates/chessdown/**
       - Cargo.toml
       - Cargo.lock
@@ -36,6 +38,7 @@ on:
       - main
     paths:
       - crates/chessdown-node/**
+      - crates/chessdown-engine/**
       - crates/chessdown/**
       - Cargo.toml
       - Cargo.lock
@@ -244,6 +247,32 @@ jobs:
       - uses: ./crates/chessdown-node/ci/setup
       - uses: ./crates/chessdown-node/ci/publish
         with:
+          release-name: chessdown
+          # Only a push to main may publish; pull requests and manual runs never do.
+          allow-release: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          npm-token: ${{ secrets.NPM_TOKEN }}
+  publish-stocked:
+    name: Publish chessdown-stocked
+    needs:
+      - plan
+      - lint
+      - build-freebsd
+      - test-host
+      - test-docker
+      - test-wasi
+      - wasm
+    if: ${{ needs.plan.outputs.run == 'true' && !failure() && !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # For npm provenance.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./crates/chessdown-node/ci/setup
+      - uses: ./crates/chessdown-node/ci/publish-stocked
+        with:
+          # Released by the base package's commit; stocked/package.json must be at the same version.
           release-name: chessdown
           # Only a push to main may publish; pull requests and manual runs never do.
           allow-release: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}

@@ -1,0 +1,849 @@
+# Conversations with Stockfish 19, which ChessDown's reader of an engine's lines and its
+# session with an engine are held to.
+#
+# Recorded once, on 2026-12-24, from the single-threaded WebAssembly build in the `stockfish`
+# npm package 19.0.2 (`stockfish-19-single.js`), run under Node. No test writes this file, and
+# it is not to be edited by hand: to change it, record it again.
+#
+# A line that begins `conversation` names the one that follows. `>` and a space begin a line
+# sent to the engine, and `<` and a space a line the engine wrote, in the order they went by.
+#
+# The conversations named `a-session` and on are whole, each with an engine started for it,
+# and have a third kind of line: `!` and a space begin something the caller did, where it did
+# it. After the first word its fields are set apart by tabs, each written `name=value`.
+#
+#   start    The engine is greeted.
+#   ask      What the engine finds in a position is asked for. `game` names the game, `fen` is
+#            where it started and `moves` are what was played. `ply` is an earlier position of
+#            it, and without one the position it has reached is meant. `depth`, `nodes` and
+#            `movetime` are how far to search, one of them or several. `wdl`, `lines`,
+#            `threads`, `elo` and `tablebases` set the engine, and what is not given is as the
+#            engine starts. `fresh` has it forget what it searched before.
+#   cancel   The `ask` of that number in the conversation, counted from 1, is taken back.
+#   gone     The engine ended.
+#
+# What was sent in these was written out by hand from the session's rules before there was a
+# session, and Stockfish answered it as recorded.
+
+conversation	handshake
+> uci
+< Stockfish 19 WASM by the Stockfish developers (see AUTHORS file)
+< id name Stockfish 19 WASM
+< id author the Stockfish developers (see AUTHORS file)
+< 
+< option name Threads type spin default 1 min 1 max 1
+< option name Hash type spin default 16 min 1 max 33554432
+< option name Clear Hash type button
+< option name Ponder type check default false
+< option name MultiPV type spin default 1 min 1 max 256
+< option name Skill Level type spin default 20 min 0 max 20
+< option name Move Overhead type spin default 10 min 0 max 5000
+< option name nodestime type spin default 0 min 0 max 10000
+< option name UCI_Chess960 type check default false
+< option name UCI_LimitStrength type check default false
+< option name UCI_Elo type spin default 1320 min 1320 max 3190
+< option name UCI_ShowWDL type check default false
+< option name EvalFile type string default nn-1a298aa575a0.nnue
+< uciok
+> setoption name UCI_Chess960 value true
+> setoption name UCI_ShowWDL value true
+> isready
+< readyok
+
+conversation	to-a-depth
+> ucinewgame
+> isready
+< readyok
+> position fen rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1 moves f1g3 f8g6
+> go depth 12
+< info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+< info depth 1 seldepth 2 multipv 1 score cp 79 wdl 300 699 1 nodes 22 nps 11000 hashfull 0 time 2 pv h2h4
+< info depth 2 seldepth 3 multipv 1 score cp 127 wdl 746 254 0 nodes 51 nps 17000 hashfull 0 time 3 pv h2h4
+< info depth 3 seldepth 9 multipv 1 score cp 49 wdl 118 879 3 nodes 756 nps 189000 hashfull 0 time 4 pv e2e3 c7c5 h2h4 h7h5 d1h5 e7e6 h5g6
+< info depth 4 seldepth 7 multipv 1 score cp 51 wdl 124 874 2 nodes 1183 nps 236600 hashfull 0 time 5 pv h2h4 h7h5 d2d4 e7e6
+< info depth 5 seldepth 7 multipv 1 score cp 52 wdl 128 870 2 nodes 1234 nps 246800 hashfull 0 time 5 pv h2h4 h7h5 d2d4 e7e6 c2c4
+< info depth 6 seldepth 7 multipv 1 score cp 61 wdl 173 825 2 nodes 1562 nps 260333 hashfull 0 time 6 pv d2d4 e7e6
+< info depth 7 seldepth 9 multipv 1 score cp 48 wdl 114 883 3 nodes 5392 nps 490181 hashfull 2 time 11 pv h2h4 h7h5 e2e3 c7c5 d1h5 d7d5 h5g6 f7g6
+< info depth 8 seldepth 16 multipv 1 score cp 24 wdl 47 946 7 nodes 10820 nps 601111 hashfull 5 time 18 pv h2h4 h7h5 e2e3 e7e6 d1h5 g6h4 d2d4 d7d5
+< info depth 9 seldepth 15 multipv 1 score cp 25 wdl 49 944 7 nodes 11947 nps 628789 hashfull 5 time 19 pv h2h4 h7h5 d2d4 d7d6 e2e3 e7e5 d4e5 d6e5
+< info depth 10 seldepth 15 multipv 1 score cp 27 wdl 52 942 6 nodes 13137 nps 656850 hashfull 5 time 20 pv h2h4 h7h5 e2e3 e7e6 d2d4 d7d5 c2c4 d8h4 c4d5 e6d5
+< info depth 11 seldepth 18 multipv 1 score cp 27 wdl 52 942 6 nodes 21817 nps 703774 hashfull 8 time 31 pv h2h4 h7h5 d2d4 e7e6 e2e4 d8h4 g3h5 d7d6 c1e3
+< info depth 12 seldepth 15 multipv 1 score cp 32 wdl 64 931 5 nodes 27415 nps 740945 hashfull 9 time 37 pv h2h4 h7h5 d2d4 e7e6 e2e3 c7c5 d4d5 e6d5 b1c3 c8c6
+< bestmove h2h4 ponder h7h5
+
+conversation	to-a-count-of-nodes
+> ucinewgame
+> isready
+< readyok
+> position fen rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1 moves f1g3 f8g6
+> go nodes 20000
+< info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+< info depth 1 seldepth 2 multipv 1 score cp 79 wdl 300 699 1 nodes 22 nps 22000 hashfull 0 time 1 pv h2h4
+< info depth 2 seldepth 3 multipv 1 score cp 127 wdl 746 254 0 nodes 51 nps 51000 hashfull 0 time 1 pv h2h4
+< info depth 3 seldepth 9 multipv 1 score cp 49 wdl 118 879 3 nodes 756 nps 756000 hashfull 0 time 1 pv e2e3 c7c5 h2h4 h7h5 d1h5 e7e6 h5g6
+< info depth 4 seldepth 7 multipv 1 score cp 51 wdl 124 874 2 nodes 1183 nps 591500 hashfull 0 time 2 pv h2h4 h7h5 d2d4 e7e6
+< info depth 5 seldepth 7 multipv 1 score cp 52 wdl 128 870 2 nodes 1234 nps 617000 hashfull 0 time 2 pv h2h4 h7h5 d2d4 e7e6 c2c4
+< info depth 6 seldepth 7 multipv 1 score cp 61 wdl 173 825 2 nodes 1562 nps 781000 hashfull 0 time 2 pv d2d4 e7e6
+< info depth 7 seldepth 9 multipv 1 score cp 48 wdl 114 883 3 nodes 5392 nps 898666 hashfull 2 time 6 pv h2h4 h7h5 e2e3 c7c5 d1h5 d7d5 h5g6 f7g6
+< info depth 8 seldepth 16 multipv 1 score cp 24 wdl 47 946 7 nodes 10820 nps 901666 hashfull 5 time 12 pv h2h4 h7h5 e2e3 e7e6 d1h5 g6h4 d2d4 d7d5
+< info depth 9 seldepth 15 multipv 1 score cp 25 wdl 49 944 7 nodes 11947 nps 919000 hashfull 5 time 13 pv h2h4 h7h5 d2d4 d7d6 e2e3 e7e5 d4e5 d6e5
+< info depth 10 seldepth 15 multipv 1 score cp 27 wdl 52 942 6 nodes 13137 nps 875800 hashfull 5 time 15 pv h2h4 h7h5 e2e3 e7e6 d2d4 d7d5 c2c4 d8h4 c4d5 e6d5
+< info depth 11 seldepth 18 multipv 1 score cp 24 lowerbound wdl 47 946 7 nodes 20009 nps 909500 hashfull 8 time 22 pv h2h4 h7h5
+< bestmove h2h4 ponder h7h5
+
+conversation	for-a-time
+> ucinewgame
+> isready
+< readyok
+> position fen rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1 moves f1g3 f8g6
+> go movetime 200
+< info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+< info depth 1 seldepth 2 multipv 1 score cp 79 wdl 300 699 1 nodes 22 nps 22000 hashfull 0 time 1 pv h2h4
+< info depth 2 seldepth 3 multipv 1 score cp 127 wdl 746 254 0 nodes 51 nps 51000 hashfull 0 time 1 pv h2h4
+< info depth 3 seldepth 9 multipv 1 score cp 49 wdl 118 879 3 nodes 756 nps 756000 hashfull 0 time 1 pv e2e3 c7c5 h2h4 h7h5 d1h5 e7e6 h5g6
+< info depth 4 seldepth 7 multipv 1 score cp 51 wdl 124 874 2 nodes 1183 nps 591500 hashfull 0 time 2 pv h2h4 h7h5 d2d4 e7e6
+< info depth 5 seldepth 7 multipv 1 score cp 52 wdl 128 870 2 nodes 1234 nps 617000 hashfull 0 time 2 pv h2h4 h7h5 d2d4 e7e6 c2c4
+< info depth 6 seldepth 7 multipv 1 score cp 61 wdl 173 825 2 nodes 1562 nps 781000 hashfull 0 time 2 pv d2d4 e7e6
+< info depth 7 seldepth 9 multipv 1 score cp 48 wdl 114 883 3 nodes 5392 nps 898666 hashfull 2 time 6 pv h2h4 h7h5 e2e3 c7c5 d1h5 d7d5 h5g6 f7g6
+< info depth 8 seldepth 16 multipv 1 score cp 24 wdl 47 946 7 nodes 10820 nps 901666 hashfull 5 time 12 pv h2h4 h7h5 e2e3 e7e6 d1h5 g6h4 d2d4 d7d5
+< info depth 9 seldepth 15 multipv 1 score cp 25 wdl 49 944 7 nodes 11947 nps 919000 hashfull 5 time 13 pv h2h4 h7h5 d2d4 d7d6 e2e3 e7e5 d4e5 d6e5
+< info depth 10 seldepth 15 multipv 1 score cp 27 wdl 52 942 6 nodes 13137 nps 938357 hashfull 5 time 14 pv h2h4 h7h5 e2e3 e7e6 d2d4 d7d5 c2c4 d8h4 c4d5 e6d5
+< info depth 11 seldepth 18 multipv 1 score cp 27 wdl 52 942 6 nodes 21817 nps 909041 hashfull 8 time 24 pv h2h4 h7h5 d2d4 e7e6 e2e4 d8h4 g3h5 d7d6 c1e3
+< info depth 12 seldepth 15 multipv 1 score cp 32 wdl 64 931 5 nodes 27415 nps 913833 hashfull 9 time 30 pv h2h4 h7h5 d2d4 e7e6 e2e3 c7c5 d4d5 e6d5 b1c3 c8c6
+< info depth 13 seldepth 23 multipv 1 score cp 23 wdl 45 948 7 nodes 52021 nps 852803 hashfull 15 time 61 pv h2h4 h7h5 d2d4 e7e6 e2e4 d8h4 g3h5 d7d6 c1e3 c8d8 c2c4
+< info depth 14 seldepth 18 multipv 1 score cp 28 wdl 53 941 6 nodes 55909 nps 860138 hashfull 16 time 65 pv h2h4 h7h5 d2d4 e7e6 e2e4 d8h4 g3h5 d7d6 b1c3 c8d8 d1e2 b8c6 c1d1 e6e5 d4d5
+< info depth 15 seldepth 22 multipv 1 score cp 24 wdl 47 946 7 nodes 79613 nps 820752 hashfull 25 time 97 pv h2h4 h7h5 d2d4 e7e6 e2e4 d8h4 g3h5 d7d5 e4d5 e6d5 c2c4 d5c4 c1c4 b8c6 d4d5 c6e5 c4e4 c8d8
+< info depth 16 seldepth 31 multipv 1 score cp 20 upperbound wdl 39 953 8 nodes 158538 nps 792690 hashfull 54 time 200 pv h2h4 h7h5
+< bestmove h2h4 ponder h7h5
+
+conversation	a-castle-in-the-line
+> ucinewgame
+> isready
+< readyok
+> position fen rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1 moves f1g3 f8g6
+> go depth 8 searchmoves g1h1
+< info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+< info depth 1 seldepth 2 multipv 1 score cp 38 wdl 79 917 4 nodes 1 nps 1000 hashfull 0 time 1 pv g1h1
+< info depth 2 seldepth 3 multipv 1 score cp 53 wdl 132 866 2 nodes 9 nps 9000 hashfull 0 time 1 pv g1h1
+< info depth 3 seldepth 4 multipv 1 score cp 36 wdl 73 923 4 nodes 67 nps 67000 hashfull 0 time 1 pv g1h1 d7d6 d2d3
+< info depth 4 seldepth 6 multipv 1 score cp -29 wdl 6 939 55 nodes 323 nps 323000 hashfull 0 time 1 pv g1h1 h7h5 e2e3 h5h4
+< info depth 5 seldepth 6 multipv 1 score cp -30 wdl 6 937 57 nodes 376 nps 376000 hashfull 0 time 1 pv g1h1 h7h5 e2e3 h5h4 g3e2
+< info depth 6 seldepth 10 multipv 1 score cp -51 wdl 2 873 125 nodes 1189 nps 1189000 hashfull 0 time 1 pv g1h1 h7h5 e2e4 h5h4 g3f5
+< info depth 7 seldepth 11 multipv 1 score cp -50 wdl 3 878 119 nodes 1688 nps 844000 hashfull 0 time 2 pv g1h1 h7h5 e2e4 h5h4 g3e2 c7c5
+< info depth 8 seldepth 11 multipv 1 score cp -43 wdl 3 904 93 nodes 2030 nps 1015000 hashfull 0 time 2 pv g1h1 h7h5 e2e4 h5h4 g3f5 d7d5
+< bestmove g1h1 ponder h7h5
+
+conversation	a-promotion
+> ucinewgame
+> isready
+< readyok
+> position fen 1r2k3/P7/8/8/8/8/8/4K3 w - - 0 1
+> go depth 8
+< info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+< info depth 1 seldepth 3 multipv 1 score cp 466 wdl 1000 0 0 nodes 16 nps 16000 hashfull 0 time 1 pv a7b8r e8d7
+< info depth 2 seldepth 3 multipv 1 score cp 457 wdl 1000 0 0 nodes 59 nps 59000 hashfull 0 time 1 pv a7b8r e8f7
+< info depth 3 seldepth 5 multipv 1 score cp 467 wdl 1000 0 0 nodes 126 nps 126000 hashfull 0 time 1 pv a7b8r e8d7
+< info depth 4 seldepth 7 multipv 1 score cp 473 wdl 1000 0 0 nodes 249 nps 249000 hashfull 0 time 1 pv a7b8r e8d7 b8b3 d7c6
+< info depth 5 seldepth 7 multipv 1 score cp 465 wdl 1000 0 0 nodes 469 nps 469000 hashfull 0 time 1 pv a7b8r e8f7
+< info depth 6 seldepth 11 multipv 1 score cp 475 wdl 1000 0 0 nodes 832 nps 832000 hashfull 0 time 1 pv a7b8r e8d7
+< info depth 7 seldepth 9 multipv 1 score cp 472 wdl 1000 0 0 nodes 1227 nps 1227000 hashfull 0 time 1 pv a7b8r e8f7 b8b2
+< info depth 8 seldepth 11 multipv 1 score cp 469 wdl 1000 0 0 nodes 1717 nps 858500 hashfull 0 time 2 pv a7b8r e8f7 b8b2 f7g8 b2g2 g8h7
+< bestmove a7b8r ponder e8f7
+
+conversation	mate-in-one
+> ucinewgame
+> isready
+< readyok
+> position fen 6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1
+> go depth 6
+< info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+< info depth 1 seldepth 2 multipv 1 score mate 1 wdl 1000 0 0 nodes 15 nps 15000 hashfull 0 time 1 pv a1a8
+< info depth 2 seldepth 2 multipv 1 score mate 1 wdl 1000 0 0 nodes 30 nps 30000 hashfull 0 time 1 pv a1a8
+< info depth 3 seldepth 2 multipv 1 score mate 1 wdl 1000 0 0 nodes 45 nps 45000 hashfull 0 time 1 pv a1a8
+< info depth 4 seldepth 2 multipv 1 score mate 1 wdl 1000 0 0 nodes 60 nps 60000 hashfull 0 time 1 pv a1a8
+< info depth 5 seldepth 2 multipv 1 score mate 1 wdl 1000 0 0 nodes 75 nps 75000 hashfull 0 time 1 pv a1a8
+< info depth 6 seldepth 2 multipv 1 score mate 1 wdl 1000 0 0 nodes 90 nps 90000 hashfull 0 time 1 pv a1a8
+< bestmove a1a8
+
+conversation	about-to-be-mated
+> ucinewgame
+> isready
+< readyok
+> position fen brkbn1rn/pppppp1p/7q/8/3PP1p1/6N1/PPP2PPP/BRKBNQR1 w GBgb - 2 4
+> go depth 6
+< info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+< info depth 1 seldepth 3 multipv 1 score mate -1 wdl 0 0 1000 nodes 3 nps 3000 hashfull 0 time 1 pv f2f4 g4f3
+< info depth 2 seldepth 3 multipv 1 score mate -1 wdl 0 0 1000 nodes 5 nps 5000 hashfull 0 time 1 pv f2f4 g4f3
+< info depth 3 seldepth 3 multipv 1 score mate -1 wdl 0 0 1000 nodes 7 nps 7000 hashfull 0 time 1 pv f2f4 g4f3
+< info depth 4 seldepth 3 multipv 1 score mate -1 wdl 0 0 1000 nodes 9 nps 9000 hashfull 0 time 1 pv f2f4 g4f3
+< info depth 5 seldepth 3 multipv 1 score mate -1 wdl 0 0 1000 nodes 11 nps 11000 hashfull 0 time 1 pv f2f4 g4f3
+< info depth 6 seldepth 3 multipv 1 score mate -1 wdl 0 0 1000 nodes 13 nps 13000 hashfull 0 time 1 pv f2f4 g4f3
+< bestmove f2f4 ponder g4f3
+
+conversation	mated
+> ucinewgame
+> isready
+< readyok
+> position fen R5k1/5ppp/8/8/8/8/8/4K3 b - - 1 1
+> go depth 6
+< info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+< info depth 0 score mate 0
+< bestmove (none)
+
+conversation	stalemated
+> ucinewgame
+> isready
+< readyok
+> position fen 7k/5Q2/6K1/8/8/8/8/8 b - - 0 1
+> go depth 6
+< info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+< info depth 0 score cp 0
+< bestmove (none)
+
+conversation	three-lines
+> setoption name MultiPV value 3
+> ucinewgame
+> isready
+< readyok
+> position fen rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1 moves f1g3 f8g6
+> go depth 6
+< info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+< info depth 1 seldepth 2 multipv 1 score cp 79 wdl 300 699 1 nodes 63 nps 63000 hashfull 0 time 1 pv h2h4
+< info depth 1 seldepth 2 multipv 2 score cp 40 wdl 84 912 4 nodes 63 nps 63000 hashfull 0 time 1 pv c2c4
+< info depth 1 seldepth 2 multipv 3 score cp 39 wdl 82 914 4 nodes 63 nps 63000 hashfull 0 time 1 pv d2d3
+< info depth 2 seldepth 3 multipv 1 score cp 128 wdl 754 246 0 nodes 1076 nps 1076000 hashfull 0 time 1 pv h2h4
+< info depth 2 seldepth 6 multipv 2 score cp 23 wdl 45 948 7 nodes 1076 nps 1076000 hashfull 0 time 1 pv e2e3 e7e6 c2c4 g8h8 d2d4
+< info depth 2 seldepth 5 multipv 3 score cp -1 wdl 18 963 19 nodes 1076 nps 1076000 hashfull 0 time 1 pv d2d4
+< info depth 3 seldepth 4 multipv 1 score cp 36 wdl 73 923 4 nodes 1954 nps 977000 hashfull 0 time 2 pv h2h4 h7h5 d2d4
+< info depth 3 seldepth 7 multipv 2 score cp 30 wdl 57 937 6 nodes 1954 nps 977000 hashfull 0 time 2 pv d2d4 d7d5
+< info depth 3 seldepth 8 multipv 3 score cp 27 wdl 52 942 6 nodes 1954 nps 977000 hashfull 0 time 2 pv c2c4 h7h5
+< info depth 4 seldepth 8 multipv 1 score cp 38 wdl 78 918 4 nodes 2809 nps 1404500 hashfull 0 time 2 pv h2h4 h7h5 d2d4 e7e6 c2c4 d8h4
+< info depth 4 seldepth 10 multipv 2 score cp 22 wdl 43 949 8 nodes 2809 nps 1404500 hashfull 0 time 2 pv d2d4 e7e6 c2c4 h7h5
+< info depth 4 seldepth 7 multipv 3 score cp 18 wdl 36 955 9 nodes 2809 nps 1404500 hashfull 0 time 2 pv c2c4 c7c5 h2h4
+< info depth 5 seldepth 7 multipv 1 score cp 36 wdl 73 923 4 nodes 4794 nps 1198500 hashfull 0 time 4 pv d2d4 h7h5 h2h4 e7e6
+< info depth 5 seldepth 10 multipv 2 score cp 21 wdl 41 951 8 nodes 4794 nps 1198500 hashfull 0 time 4 pv h2h4 h7h5 d2d4 e7e6 c2c4
+< info depth 5 seldepth 10 multipv 3 score cp 14 wdl 31 958 11 nodes 4794 nps 1198500 hashfull 0 time 4 pv c2c4 e7e6 b1c3 c7c5 e2e3 g8h8 h2h4 d8h4
+< info depth 6 seldepth 7 multipv 1 score cp 34 wdl 67 928 5 nodes 6366 nps 1273200 hashfull 1 time 5 pv h2h4 h7h5 e2e4
+< info depth 6 seldepth 8 multipv 2 score cp 30 wdl 58 936 6 nodes 6366 nps 1273200 hashfull 1 time 5 pv d2d4 e7e6 e2e4 d7d6 g1h1
+< info depth 6 seldepth 12 multipv 3 score cp 28 wdl 54 940 6 nodes 6366 nps 1273200 hashfull 1 time 5 pv c2c4 e7e6
+< bestmove h2h4 ponder h7h5
+> setoption name MultiPV value 1
+> isready
+< readyok
+
+conversation	stopped
+> ucinewgame
+> isready
+< readyok
+> position fen r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1
+> go infinite
+< info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+< info depth 1 seldepth 8 multipv 1 score cp -139 wdl 0 174 826 nodes 119 nps 119000 hashfull 0 time 1 pv e2a6 b4c3 d2c3 e6d5
+< info depth 2 seldepth 8 multipv 1 score cp -96 wdl 0 543 457 nodes 184 nps 184000 hashfull 0 time 1 pv e2a6 h3g2
+< info depth 3 seldepth 8 multipv 1 score cp -109 wdl 0 407 593 nodes 283 nps 283000 hashfull 0 time 1 pv e2a6 h3g2 f3g2 b4c3 d2c3 e6d5
+< info depth 4 seldepth 8 multipv 1 score cp -109 wdl 0 407 593 nodes 356 nps 356000 hashfull 0 time 1 pv e2a6 h3g2 f3g2 b4c3 d2c3 e6d5
+< info depth 5 seldepth 8 multipv 1 score cp -109 wdl 0 407 593 nodes 443 nps 443000 hashfull 0 time 1 pv e2a6 h3g2 f3g2 b4c3 d2c3 e6d5
+< info depth 6 seldepth 8 multipv 1 score cp -109 wdl 0 407 593 nodes 513 nps 513000 hashfull 0 time 1 pv e2a6 h3g2 f3g2 b4c3 d2c3 e6d5
+< info depth 7 seldepth 17 multipv 1 score cp -184 wdl 0 34 966 nodes 3009 nps 1003000 hashfull 1 time 3 pv e2a6 b4c3 d2c3 e6d5 e5g4 h3g2 g4f6 g7f6
+< info depth 8 seldepth 17 multipv 1 score cp -172 wdl 0 54 946 nodes 3630 nps 907500 hashfull 1 time 4 pv e2a6 e6d5 c3d5 f6d5 e4d5 h3g2
+< info depth 9 seldepth 14 multipv 1 score cp -174 wdl 0 49 951 nodes 8922 nps 892200 hashfull 4 time 10 pv e2a6 h3g2 h1g1 e6d5 c3d5 f6d5 e5d3 h8h4
+< info depth 10 seldepth 16 multipv 1 score cp -188 wdl 0 29 971 nodes 13120 nps 874666 hashfull 6 time 15 pv e2a6 h3g2 h1g1 e6d5 c3d5 b6d5 e1a1 e7e5 e4d5 f6e4 d1e1 e5b2 c1d1 b2b1 d2c1
+< info depth 11 seldepth 16 multipv 1 score cp -188 wdl 0 29 971 nodes 13402 nps 893466 hashfull 6 time 15 pv e2a6 h3g2 h1g1 e6d5 c3d5 b6d5 e1a1 e7e5 e4d5 f6e4 d1e1 e5b2 c1d1 b2b1 d2c1
+< info depth 12 seldepth 28 multipv 1 score cp -196 wdl 0 21 979 nodes 49328 nps 782984 hashfull 18 time 63 pv d5e6 a6e2 c3e2 e7e6 d2f4 h8h5 e5d3 e6e4 f3e4 f6e4 e1h1
+> stop
+< info depth 13 seldepth 23 multipv 1 score cp -227 upperbound wdl 0 6 994 nodes 69870 nps 767802 hashfull 27 time 91 pv d5e6 a6e2
+< bestmove d5e6 ponder a6e2
+
+conversation	stopped-for-another-position
+> ucinewgame
+> isready
+< readyok
+> position fen r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1
+> go infinite
+< info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+< info depth 1 seldepth 8 multipv 1 score cp -139 wdl 0 174 826 nodes 119 nps 119000 hashfull 0 time 1 pv e2a6 b4c3 d2c3 e6d5
+< info depth 2 seldepth 8 multipv 1 score cp -96 wdl 0 543 457 nodes 184 nps 184000 hashfull 0 time 1 pv e2a6 h3g2
+< info depth 3 seldepth 8 multipv 1 score cp -109 wdl 0 407 593 nodes 283 nps 283000 hashfull 0 time 1 pv e2a6 h3g2 f3g2 b4c3 d2c3 e6d5
+< info depth 4 seldepth 8 multipv 1 score cp -109 wdl 0 407 593 nodes 356 nps 356000 hashfull 0 time 1 pv e2a6 h3g2 f3g2 b4c3 d2c3 e6d5
+< info depth 5 seldepth 8 multipv 1 score cp -109 wdl 0 407 593 nodes 443 nps 443000 hashfull 0 time 1 pv e2a6 h3g2 f3g2 b4c3 d2c3 e6d5
+< info depth 6 seldepth 8 multipv 1 score cp -109 wdl 0 407 593 nodes 513 nps 513000 hashfull 0 time 1 pv e2a6 h3g2 f3g2 b4c3 d2c3 e6d5
+< info depth 7 seldepth 17 multipv 1 score cp -184 wdl 0 34 966 nodes 3009 nps 752250 hashfull 1 time 4 pv e2a6 b4c3 d2c3 e6d5 e5g4 h3g2 g4f6 g7f6
+< info depth 8 seldepth 17 multipv 1 score cp -172 wdl 0 54 946 nodes 3630 nps 907500 hashfull 1 time 4 pv e2a6 e6d5 c3d5 f6d5 e4d5 h3g2
+< info depth 9 seldepth 14 multipv 1 score cp -174 wdl 0 49 951 nodes 8922 nps 811090 hashfull 4 time 11 pv e2a6 h3g2 h1g1 e6d5 c3d5 f6d5 e5d3 h8h4
+> stop
+< info depth 10 seldepth 16 multipv 1 score cp -188 wdl 0 29 971 nodes 13120 nps 820000 hashfull 6 time 16 pv e2a6 h3g2 h1g1 e6d5 c3d5 b6d5 e1a1 e7e5 e4d5 f6e4 d1e1 e5b2 c1d1 b2b1 d2c1
+< info depth 11 seldepth 16 multipv 1 score cp -188 wdl 0 29 971 nodes 13402 nps 837625 hashfull 6 time 16 pv e2a6 h3g2 h1g1 e6d5 c3d5 b6d5 e1a1 e7e5 e4d5 f6e4 d1e1 e5b2 c1d1 b2b1 d2c1
+< info depth 12 seldepth 18 multipv 1 score cp -207 upperbound wdl 0 14 986 nodes 34483 nps 749630 hashfull 13 time 46 pv e2a6 b4c3
+< bestmove e2a6 ponder b4c3
+> position fen rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1 moves f1g3 f8g6
+> go depth 6
+< info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+< info depth 1 seldepth 2 multipv 1 score cp 79 wdl 300 699 1 nodes 22 nps 22000 hashfull 0 time 1 pv h2h4
+< info depth 2 seldepth 3 multipv 1 score cp 69 wdl 227 772 1 nodes 153 nps 153000 hashfull 0 time 1 pv c2c4
+< info depth 3 seldepth 9 multipv 1 score cp 39 wdl 81 915 4 nodes 1109 nps 554500 hashfull 0 time 2 pv h2h4 h7h5 e2e3 d7d5
+< info depth 4 seldepth 6 multipv 1 score cp 37 wdl 75 921 4 nodes 1318 nps 659000 hashfull 0 time 2 pv h2h4 h7h5 e2e3 d7d5
+< info depth 5 seldepth 8 multipv 1 score cp 39 wdl 81 915 4 nodes 2869 nps 956333 hashfull 0 time 3 pv h2h4 h7h5 d2d4 c7c5
+< info depth 6 seldepth 7 multipv 1 score cp 42 wdl 90 906 4 nodes 3042 nps 760500 hashfull 0 time 4 pv h2h4 h7h5 d2d4 e7e6
+< bestmove h2h4 ponder h7h5
+
+conversation	a-long-search
+> ucinewgame
+> isready
+< readyok
+> position fen r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1
+> go movetime 3500
+< info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+< info depth 1 seldepth 8 multipv 1 score cp -139 wdl 0 174 826 nodes 119 nps 119000 hashfull 0 time 1 pv e2a6 b4c3 d2c3 e6d5
+< info depth 2 seldepth 8 multipv 1 score cp -96 wdl 0 543 457 nodes 184 nps 184000 hashfull 0 time 1 pv e2a6 h3g2
+< info depth 3 seldepth 8 multipv 1 score cp -109 wdl 0 407 593 nodes 283 nps 283000 hashfull 0 time 1 pv e2a6 h3g2 f3g2 b4c3 d2c3 e6d5
+< info depth 4 seldepth 8 multipv 1 score cp -109 wdl 0 407 593 nodes 356 nps 356000 hashfull 0 time 1 pv e2a6 h3g2 f3g2 b4c3 d2c3 e6d5
+< info depth 5 seldepth 8 multipv 1 score cp -109 wdl 0 407 593 nodes 443 nps 443000 hashfull 0 time 1 pv e2a6 h3g2 f3g2 b4c3 d2c3 e6d5
+< info depth 6 seldepth 8 multipv 1 score cp -109 wdl 0 407 593 nodes 513 nps 513000 hashfull 0 time 1 pv e2a6 h3g2 f3g2 b4c3 d2c3 e6d5
+< info depth 7 seldepth 17 multipv 1 score cp -184 wdl 0 34 966 nodes 3009 nps 752250 hashfull 1 time 4 pv e2a6 b4c3 d2c3 e6d5 e5g4 h3g2 g4f6 g7f6
+< info depth 8 seldepth 17 multipv 1 score cp -172 wdl 0 54 946 nodes 3630 nps 907500 hashfull 1 time 4 pv e2a6 e6d5 c3d5 f6d5 e4d5 h3g2
+< info depth 9 seldepth 14 multipv 1 score cp -174 wdl 0 49 951 nodes 8922 nps 811090 hashfull 4 time 11 pv e2a6 h3g2 h1g1 e6d5 c3d5 f6d5 e5d3 h8h4
+< info depth 10 seldepth 16 multipv 1 score cp -188 wdl 0 29 971 nodes 13120 nps 820000 hashfull 6 time 16 pv e2a6 h3g2 h1g1 e6d5 c3d5 b6d5 e1a1 e7e5 e4d5 f6e4 d1e1 e5b2 c1d1 b2b1 d2c1
+< info depth 11 seldepth 16 multipv 1 score cp -188 wdl 0 29 971 nodes 13402 nps 837625 hashfull 6 time 16 pv e2a6 h3g2 h1g1 e6d5 c3d5 b6d5 e1a1 e7e5 e4d5 f6e4 d1e1 e5b2 c1d1 b2b1 d2c1
+< info depth 12 seldepth 28 multipv 1 score cp -196 wdl 0 21 979 nodes 49328 nps 736238 hashfull 18 time 67 pv d5e6 a6e2 c3e2 e7e6 d2f4 h8h5 e5d3 e6e4 f3e4 f6e4 e1h1
+< info depth 13 seldepth 27 multipv 1 score cp -217 wdl 0 10 990 nodes 119236 nps 789642 hashfull 41 time 151 pv d5e6 a6e2 c3e2 e7e6 d2f4 h3g2 f3g2 h8h4 e5d3 f6e4 e1h1
+< info depth 14 seldepth 30 multipv 1 score cp -244 wdl 0 3 997 nodes 158554 nps 804842 hashfull 56 time 197 pv d5e6 a6e2 c3e2 e7e6 d2f4 h3g2 f3g2 d7d6 e5d3 e6e4 g2e4 f6e4 f2f3 e4f6 d3b4 f6h5 e1a1
+< info depth 15 seldepth 26 multipv 1 score cp -226 wdl 0 7 993 nodes 186254 nps 802818 hashfull 62 time 232 pv d5e6 a6e2 c3e2 e7e6 d2f4 h8h5 e5d3 e6e4 f3e4 f6e4 e1h1 e8a8 e2g3 e4g3 h2g3 d7d6 g3g4
+< info depth 16 seldepth 33 multipv 1 score cp -213 wdl 0 11 989 nodes 250945 nps 776919 hashfull 85 time 323 pv d5e6 a6e2 c3e2 e7e6 d2f4 h8h5 e5d3 e6e4 f3e4 f6e4 e1h1 e8a8 e2g3 e4g3 h2g3 d7d6 f1e1 h3g2 g1g2 h5b5
+< info depth 17 seldepth 32 multipv 1 score cp -229 wdl 0 6 994 nodes 285315 nps 777425 hashfull 96 time 367 pv d5e6 a6e2 c3e2 e7e6 d2f4 h3g2 f3g2 d7d6 e5d3 e6e4 g2e4 f6e4 f2f3 e4f6 d3b4 e8d7 h2h4 f6d5 b4d5 b6d5 e1a1 d5f4 e2f4
+< info depth 18 seldepth 36 multipv 1 score cp -228 wdl 0 6 994 nodes 465702 nps 765957 hashfull 167 time 608 pv d5e6 a6e2 c3e2 e7e6 d2f4 h8h5 e5d3 e6e4 f3e4 f6e4 g2h3 e4c5 f4c7 c5d3 c2d3 g7b2 a1b1 b6a4 e1h1 a7a5
+< info depth 19 seldepth 32 multipv 1 score cp -235 wdl 0 5 995 nodes 592004 nps 764863 hashfull 208 time 774 pv d5e6 a6e2 c3e2 e7e6 d2f4 h3g2 f3g2 e8a8 e2d4 e6e7 a2a4 f6h5 g2f1 h5f4 f1a6 c8b8 d4b5
+< info depth 20 seldepth 35 multipv 1 score cp -215 wdl 0 10 990 nodes 696013 nps 756535 hashfull 251 time 920 pv d5e6 e7e6 e2a6 h3g2 f3g2 e6e5 c3e2 e5b2 a1d1 b2c2 a6b7 a8b8 e4e5 f6h5 b7e4 c2a2 e1h1 g7e5 f2f4 e5d6 f4f5 g6f5 e4f5 a2c4 g1h1 b4b3 e2c3
+< info depth 21 seldepth 44 multipv 1 score cp -249 wdl 0 3 997 nodes 1087949 nps 747731 hashfull 399 time 1455 pv d5e6 e7e6 e2a6 h3g2 f3g2 e6e5 f2f4 e5a5 a6b7 b4c3 d2c3 a5h5 b7a8 h5h4 g2f2 h4f2 e1f2 b6a8 f2f3 h8h3 f3g2 g7h8
+< info depth 22 seldepth 52 multipv 1 score cp -250 wdl 0 3 997 nodes 1678822 nps 749474 hashfull 580 time 2240 pv d5e6 e7e6 e2a6 h3g2 f3g2 e6e5 c3e2 e5b2 a1c1 b2a2 a6d3 c7c5 e1h1 a2e6 f2f4 e6h3 g2h3 h8h3 g1g2 h3h4 e4e5 f6d5 c2c4 d5c7 e2g3 c7e6
+< info depth 23 seldepth 42 multipv 1 score cp -235 wdl 0 5 995 nodes 2052853 nps 748943 hashfull 676 time 2741 pv e2a6 h3g2 f3g2 b4c3 d2c3 e6d5 e1h1 f6e4 f2f4 h8h4 a1e1 g7e5 c3e5 e7e6 g2f3 d7d6 e5d4 f7f5 e1e2 e8f7
+< info depth 24 seldepth 42 multipv 1 score cp -263 upperbound wdl 0 2 998 nodes 2594125 nps 741178 hashfull 793 time 3500 pv e2a6 h3g2
+< bestmove e2a6 ponder h3g2
+
+conversation	black-to-move
+> ucinewgame
+> isready
+< readyok
+> position fen rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1 moves f1g3
+> go depth 8
+< info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+< info depth 1 seldepth 2 multipv 1 score cp 43 wdl 95 902 3 nodes 20 nps 10000 hashfull 0 time 2 pv h7h5
+< info depth 2 seldepth 3 multipv 1 score cp 70 wdl 234 765 1 nodes 47 nps 15666 hashfull 0 time 3 pv h7h5
+< info depth 3 seldepth 4 multipv 1 score cp 38 wdl 78 918 4 nodes 811 nps 202750 hashfull 0 time 4 pv h7h5 h2h4 d7d6
+< info depth 4 seldepth 5 multipv 1 score cp 26 wdl 50 943 7 nodes 1298 nps 259600 hashfull 0 time 5 pv h7h5 h2h4 d7d6 d2d3
+< info depth 5 seldepth 12 multipv 1 score cp -23 wdl 7 948 45 nodes 3084 nps 440571 hashfull 0 time 7 pv h7h5 h2h4 c7c5 e2e4 b8c6 d2d3 e7e6 g3h5 d7d5
+< info depth 6 seldepth 9 multipv 1 score cp -22 wdl 8 949 43 nodes 4566 nps 570750 hashfull 0 time 8 pv h7h5 h2h4 c7c5 d2d3
+< info depth 7 seldepth 13 multipv 1 score cp -20 wdl 8 952 40 nodes 5299 nps 588777 hashfull 0 time 9 pv h7h5 h2h4 c7c5 c2c4 b8c6 e2e3 e7e6 g3h5 c6e5
+< info depth 8 seldepth 9 multipv 1 score cp -20 wdl 8 952 40 nodes 5385 nps 538500 hashfull 0 time 10 pv h7h5 h2h4 c7c5 c2c4 b8c6 e2e3 e7e6 g3h5
+< bestmove h7h5 ponder h2h4
+
+conversation	black-mates-in-one
+> ucinewgame
+> isready
+< readyok
+> position fen r3k3/8/8/8/8/8/5PPP/6K1 b - - 0 1
+> go depth 6
+< info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+< info depth 1 seldepth 2 multipv 1 score mate 1 wdl 1000 0 0 nodes 15 nps 15000 hashfull 0 time 1 pv a8a1
+< info depth 2 seldepth 2 multipv 1 score mate 1 wdl 1000 0 0 nodes 30 nps 30000 hashfull 0 time 1 pv a8a1
+< info depth 3 seldepth 2 multipv 1 score mate 1 wdl 1000 0 0 nodes 45 nps 45000 hashfull 0 time 1 pv a8a1
+< info depth 4 seldepth 2 multipv 1 score mate 1 wdl 1000 0 0 nodes 60 nps 60000 hashfull 0 time 1 pv a8a1
+< info depth 5 seldepth 2 multipv 1 score mate 1 wdl 1000 0 0 nodes 75 nps 75000 hashfull 0 time 1 pv a8a1
+< info depth 6 seldepth 2 multipv 1 score mate 1 wdl 1000 0 0 nodes 90 nps 90000 hashfull 0 time 1 pv a8a1
+< bestmove a8a1
+
+conversation	every-option
+> setoption name UCI_Chess960 value true
+> setoption name Threads value 1
+> setoption name Hash value 16
+> setoption name MultiPV value 1
+> setoption name UCI_ShowWDL value true
+> setoption name Skill Level value 20
+> setoption name UCI_LimitStrength value false
+> ucinewgame
+> isready
+< readyok
+> position fen rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1 moves f1g3 f8g6
+> go depth 6
+< info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+< info depth 1 seldepth 2 multipv 1 score cp 79 wdl 300 699 1 nodes 22 nps 22000 hashfull 0 time 1 pv h2h4
+< info depth 2 seldepth 3 multipv 1 score cp 127 wdl 746 254 0 nodes 51 nps 51000 hashfull 0 time 1 pv h2h4
+< info depth 3 seldepth 9 multipv 1 score cp 49 wdl 118 879 3 nodes 756 nps 756000 hashfull 0 time 1 pv e2e3 c7c5 h2h4 h7h5 d1h5 e7e6 h5g6
+< info depth 4 seldepth 7 multipv 1 score cp 51 wdl 124 874 2 nodes 1183 nps 591500 hashfull 0 time 2 pv h2h4 h7h5 d2d4 e7e6
+< info depth 5 seldepth 7 multipv 1 score cp 52 wdl 128 870 2 nodes 1234 nps 617000 hashfull 0 time 2 pv h2h4 h7h5 d2d4 e7e6 c2c4
+< info depth 6 seldepth 7 multipv 1 score cp 61 wdl 173 825 2 nodes 1562 nps 781000 hashfull 0 time 2 pv d2d4 e7e6
+< bestmove d2d4 ponder e7e6
+
+conversation	limited-strength
+> setoption name UCI_Chess960 value true
+> setoption name Threads value 1
+> setoption name Hash value 16
+> setoption name MultiPV value 1
+> setoption name UCI_ShowWDL value true
+> setoption name Skill Level value 20
+> setoption name UCI_LimitStrength value true
+> setoption name UCI_Elo value 1500
+> ucinewgame
+> isready
+< readyok
+> position fen rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1 moves f1g3 f8g6
+> go depth 6
+< info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+< info depth 1 seldepth 2 multipv 1 score cp 79 wdl 300 699 1 nodes 97 nps 97000 hashfull 0 time 1 pv h2h4
+< info depth 2 seldepth 3 multipv 1 score cp 130 wdl 767 233 0 nodes 969 nps 969000 hashfull 0 time 1 pv h2h4
+< info depth 3 seldepth 7 multipv 1 score cp 38 wdl 78 918 4 nodes 2010 nps 1005000 hashfull 0 time 2 pv h2h4 h7h5
+< info depth 4 seldepth 5 multipv 1 score cp 38 wdl 78 918 4 nodes 2420 nps 1210000 hashfull 0 time 2 pv h2h4 h7h5 d2d4 e7e6
+< info depth 5 seldepth 7 multipv 1 score cp 42 wdl 92 905 3 nodes 3225 nps 1075000 hashfull 0 time 3 pv h2h4 h7h5 d2d4 e7e6 c2c4
+< info depth 6 seldepth 8 multipv 1 score cp 47 wdl 107 890 3 nodes 5529 nps 1105800 hashfull 0 time 5 pv d2d4 d7d6 h2h4 h7h5 c2c4 b8d7 b1c3
+< bestmove d2d3 ponder h7h5
+> setoption name UCI_LimitStrength value false
+> isready
+< readyok
+
+conversation	an-option-the-engine-does-not-have
+> setoption name SyzygyPath value /tablebases
+> isready
+< No such option: SyzygyPath
+< readyok
+
+conversation	a-session
+! start
+> uci
+< Stockfish 19 WASM by the Stockfish developers (see AUTHORS file)
+< id name Stockfish 19 WASM
+< id author the Stockfish developers (see AUTHORS file)
+< 
+< option name Threads type spin default 1 min 1 max 1
+< option name Hash type spin default 16 min 1 max 33554432
+< option name Clear Hash type button
+< option name Ponder type check default false
+< option name MultiPV type spin default 1 min 1 max 256
+< option name Skill Level type spin default 20 min 0 max 20
+< option name Move Overhead type spin default 10 min 0 max 5000
+< option name nodestime type spin default 0 min 0 max 10000
+< option name UCI_Chess960 type check default false
+< option name UCI_LimitStrength type check default false
+< option name UCI_Elo type spin default 1320 min 1320 max 3190
+< option name UCI_ShowWDL type check default false
+< option name EvalFile type string default nn-1a298aa575a0.nnue
+< uciok
+! ask	game=one	fen=rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1	moves=f1g3 f8g6	depth=6	wdl=true
+> setoption name UCI_Chess960 value true
+> setoption name Threads value 1
+> setoption name Hash value 16
+> setoption name MultiPV value 1
+> setoption name UCI_ShowWDL value true
+> setoption name Skill Level value 20
+> setoption name UCI_LimitStrength value false
+> ucinewgame
+> isready
+< readyok
+> position fen rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1 moves f1g3 f8g6
+> go depth 6
+< info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+< info depth 1 seldepth 2 multipv 1 score cp 79 wdl 300 699 1 nodes 22 nps 11000 hashfull 0 time 2 pv h2h4
+< info depth 2 seldepth 3 multipv 1 score cp 127 wdl 746 254 0 nodes 51 nps 17000 hashfull 0 time 3 pv h2h4
+< info depth 3 seldepth 9 multipv 1 score cp 49 wdl 118 879 3 nodes 756 nps 189000 hashfull 0 time 4 pv e2e3 c7c5 h2h4 h7h5 d1h5 e7e6 h5g6
+< info depth 4 seldepth 7 multipv 1 score cp 51 wdl 124 874 2 nodes 1183 nps 236600 hashfull 0 time 5 pv h2h4 h7h5 d2d4 e7e6
+< info depth 5 seldepth 7 multipv 1 score cp 52 wdl 128 870 2 nodes 1234 nps 246800 hashfull 0 time 5 pv h2h4 h7h5 d2d4 e7e6 c2c4
+< info depth 6 seldepth 7 multipv 1 score cp 61 wdl 173 825 2 nodes 1562 nps 260333 hashfull 0 time 6 pv d2d4 e7e6
+< bestmove d2d4 ponder e7e6
+! ask	game=one	fen=rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1	moves=f1g3 f8g6 d2d4	depth=6	wdl=true
+> position fen rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1 moves f1g3 f8g6 d2d4
+> go depth 6
+< info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+< info depth 1 seldepth 3 multipv 1 score cp -35 wdl 5 924 71 nodes 24 nps 24000 hashfull 0 time 1 pv h7h5
+< info depth 2 seldepth 6 multipv 1 score cp -50 wdl 3 876 121 nodes 339 nps 339000 hashfull 0 time 1 pv e7e6 c2c4
+< info depth 3 seldepth 4 multipv 1 score cp -48 wdl 3 885 112 nodes 390 nps 390000 hashfull 0 time 1 pv e7e6 c2c4 d7d6
+< info depth 4 seldepth 6 multipv 1 score cp -49 wdl 3 879 118 nodes 614 nps 614000 hashfull 0 time 1 pv e7e6 e2e4 d7d6 c2c4
+< info depth 5 seldepth 7 multipv 1 score cp -47 wdl 3 890 107 nodes 969 nps 484500 hashfull 0 time 2 pv e7e6 e2e4
+< info depth 6 seldepth 8 multipv 1 score cp -47 wdl 3 889 108 nodes 1630 nps 543333 hashfull 1 time 3 pv h7h5 h2h4 e7e6 c2c4 d8h4
+< bestmove h7h5 ponder h2h4
+! ask	game=one	fen=rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1	moves=f1g3 f8g6 d2d4	ply=1	nodes=5000	wdl=true	fresh=true
+> ucinewgame
+> isready
+< readyok
+> position fen rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1 moves f1g3
+> go nodes 5000
+< info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+< info depth 1 seldepth 2 multipv 1 score cp 43 wdl 95 902 3 nodes 20 nps 20000 hashfull 0 time 1 pv h7h5
+< info depth 2 seldepth 3 multipv 1 score cp 70 wdl 234 765 1 nodes 47 nps 47000 hashfull 0 time 1 pv h7h5
+< info depth 3 seldepth 4 multipv 1 score cp 38 wdl 78 918 4 nodes 811 nps 811000 hashfull 0 time 1 pv h7h5 h2h4 d7d6
+< info depth 4 seldepth 5 multipv 1 score cp 26 wdl 50 943 7 nodes 1298 nps 1298000 hashfull 0 time 1 pv h7h5 h2h4 d7d6 d2d3
+< info depth 5 seldepth 12 multipv 1 score cp -23 wdl 7 948 45 nodes 3084 nps 1028000 hashfull 0 time 3 pv h7h5 h2h4 c7c5 e2e4 b8c6 d2d3 e7e6 g3h5 d7d5
+< info depth 6 seldepth 9 multipv 1 score cp -22 wdl 8 949 43 nodes 4566 nps 1141500 hashfull 0 time 4 pv h7h5 h2h4 c7c5 d2d3
+< info depth 7 seldepth 13 multipv 1 score cp -22 upperbound wdl 8 949 43 nodes 5002 nps 1000400 hashfull 0 time 5 pv h7h5 h2h4
+< bestmove h7h5 ponder h2h4
+! ask	game=two	fen=6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1	depth=5	wdl=true	lines=3
+> setoption name UCI_Chess960 value true
+> setoption name Threads value 1
+> setoption name Hash value 16
+> setoption name MultiPV value 3
+> setoption name UCI_ShowWDL value true
+> setoption name Skill Level value 20
+> setoption name UCI_LimitStrength value false
+> ucinewgame
+> isready
+< readyok
+> position fen 6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1
+> go depth 5
+< info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+< info depth 1 seldepth 2 multipv 1 score mate 1 wdl 1000 0 0 nodes 55 nps 55000 hashfull 0 time 1 pv a1a8
+< info depth 1 seldepth 3 multipv 2 score cp 369 wdl 1000 0 0 nodes 55 nps 55000 hashfull 0 time 1 pv a1a5
+< info depth 1 seldepth 3 multipv 3 score cp 343 wdl 1000 0 0 nodes 55 nps 55000 hashfull 0 time 1 pv a1b1
+< info depth 2 seldepth 2 multipv 1 score mate 1 wdl 1000 0 0 nodes 165 nps 165000 hashfull 0 time 1 pv a1a8
+< info depth 2 seldepth 3 multipv 2 score cp 365 wdl 1000 0 0 nodes 165 nps 165000 hashfull 0 time 1 pv e1e2
+< info depth 2 seldepth 3 multipv 3 score cp 356 wdl 1000 0 0 nodes 165 nps 165000 hashfull 0 time 1 pv a1a5 g7g6
+< info depth 3 seldepth 2 multipv 1 score mate 1 wdl 1000 0 0 nodes 532 nps 532000 hashfull 0 time 1 pv a1a8
+< info depth 3 seldepth 5 multipv 2 score cp 375 wdl 1000 0 0 nodes 532 nps 532000 hashfull 0 time 1 pv e1d2 g7g5 d2e3 g8g7
+< info depth 3 seldepth 5 multipv 3 score cp 359 wdl 1000 0 0 nodes 532 nps 532000 hashfull 0 time 1 pv e1e2 g7g5 a1f1
+< info depth 4 seldepth 2 multipv 1 score mate 1 wdl 1000 0 0 nodes 805 nps 805000 hashfull 0 time 1 pv a1a8
+< info depth 4 seldepth 7 multipv 2 score cp 359 wdl 1000 0 0 nodes 805 nps 805000 hashfull 0 time 1 pv e1e2
+< info depth 4 seldepth 7 multipv 3 score cp 338 wdl 1000 0 0 nodes 805 nps 805000 hashfull 0 time 1 pv e1d2 g7g6 d2e3 h7h5 e3d4 g8h7
+< info depth 5 seldepth 2 multipv 1 score mate 1 wdl 1000 0 0 nodes 1029 nps 1029000 hashfull 0 time 1 pv a1a8
+< info depth 5 seldepth 6 multipv 2 score cp 371 wdl 1000 0 0 nodes 1029 nps 1029000 hashfull 0 time 1 pv e1e2 g7g5 e2e3 g8g7 e3d4
+< info depth 5 seldepth 6 multipv 3 score cp 371 wdl 1000 0 0 nodes 1029 nps 1029000 hashfull 0 time 1 pv e1d2 g7g5 d2e3 g8g7 e3d4
+< bestmove a1a8
+! ask	game=three	fen=R5k1/5ppp/8/8/8/8/8/4K3 b - - 1 1	depth=6	wdl=true	lines=3
+
+conversation	a-session-with-requests-taken-back
+! start
+> uci
+< Stockfish 19 WASM by the Stockfish developers (see AUTHORS file)
+< id name Stockfish 19 WASM
+< id author the Stockfish developers (see AUTHORS file)
+< 
+< option name Threads type spin default 1 min 1 max 1
+< option name Hash type spin default 16 min 1 max 33554432
+< option name Clear Hash type button
+< option name Ponder type check default false
+< option name MultiPV type spin default 1 min 1 max 256
+< option name Skill Level type spin default 20 min 0 max 20
+< option name Move Overhead type spin default 10 min 0 max 5000
+< option name nodestime type spin default 0 min 0 max 10000
+< option name UCI_Chess960 type check default false
+< option name UCI_LimitStrength type check default false
+< option name UCI_Elo type spin default 1320 min 1320 max 3190
+< option name UCI_ShowWDL type check default false
+< option name EvalFile type string default nn-1a298aa575a0.nnue
+< uciok
+! ask	game=one	fen=r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1	movetime=3000
+> setoption name UCI_Chess960 value true
+> setoption name Threads value 1
+> setoption name Hash value 16
+> setoption name MultiPV value 1
+> setoption name UCI_ShowWDL value false
+> setoption name Skill Level value 20
+> setoption name UCI_LimitStrength value false
+> ucinewgame
+> isready
+< readyok
+> position fen r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1
+> go movetime 3000
+< info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+< info depth 1 seldepth 8 multipv 1 score cp -139 nodes 119 nps 39666 hashfull 0 time 3 pv e2a6 b4c3 d2c3 e6d5
+< info depth 2 seldepth 8 multipv 1 score cp -96 nodes 184 nps 46000 hashfull 0 time 4 pv e2a6 h3g2
+< info depth 3 seldepth 8 multipv 1 score cp -109 nodes 283 nps 70750 hashfull 0 time 4 pv e2a6 h3g2 f3g2 b4c3 d2c3 e6d5
+< info depth 4 seldepth 8 multipv 1 score cp -109 nodes 356 nps 89000 hashfull 0 time 4 pv e2a6 h3g2 f3g2 b4c3 d2c3 e6d5
+< info depth 5 seldepth 8 multipv 1 score cp -109 nodes 443 nps 110750 hashfull 0 time 4 pv e2a6 h3g2 f3g2 b4c3 d2c3 e6d5
+< info depth 6 seldepth 8 multipv 1 score cp -109 nodes 513 nps 128250 hashfull 0 time 4 pv e2a6 h3g2 f3g2 b4c3 d2c3 e6d5
+< info depth 7 seldepth 17 multipv 1 score cp -184 nodes 3009 nps 300900 hashfull 1 time 10 pv e2a6 b4c3 d2c3 e6d5 e5g4 h3g2 g4f6 g7f6
+< info depth 8 seldepth 17 multipv 1 score cp -172 nodes 3630 nps 330000 hashfull 1 time 11 pv e2a6 e6d5 c3d5 f6d5 e4d5 h3g2
+< info depth 9 seldepth 14 multipv 1 score cp -174 nodes 8922 nps 424857 hashfull 4 time 21 pv e2a6 h3g2 h1g1 e6d5 c3d5 f6d5 e5d3 h8h4
+< info depth 10 seldepth 16 multipv 1 score cp -188 nodes 13120 nps 504615 hashfull 6 time 26 pv e2a6 h3g2 h1g1 e6d5 c3d5 b6d5 e1a1 e7e5 e4d5 f6e4 d1e1 e5b2 c1d1 b2b1 d2c1
+< info depth 11 seldepth 16 multipv 1 score cp -188 nodes 13402 nps 515461 hashfull 6 time 26 pv e2a6 h3g2 h1g1 e6d5 c3d5 b6d5 e1a1 e7e5 e4d5 f6e4 d1e1 e5b2 c1d1 b2b1 d2c1
+< info depth 12 seldepth 28 multipv 1 score cp -196 nodes 49328 nps 657706 hashfull 18 time 75 pv d5e6 a6e2 c3e2 e7e6 d2f4 h8h5 e5d3 e6e4 f3e4 f6e4 e1h1
+< info depth 13 seldepth 27 multipv 1 score cp -217 nodes 119236 nps 759464 hashfull 41 time 157 pv d5e6 a6e2 c3e2 e7e6 d2f4 h3g2 f3g2 h8h4 e5d3 f6e4 e1h1
+< info depth 14 seldepth 30 multipv 1 score cp -244 nodes 158554 nps 784920 hashfull 56 time 202 pv d5e6 a6e2 c3e2 e7e6 d2f4 h3g2 f3g2 d7d6 e5d3 e6e4 g2e4 f6e4 f2f3 e4f6 d3b4 f6h5 e1a1
+< info depth 15 seldepth 26 multipv 1 score cp -226 nodes 186254 nps 789211 hashfull 62 time 236 pv d5e6 a6e2 c3e2 e7e6 d2f4 h8h5 e5d3 e6e4 f3e4 f6e4 e1h1 e8a8 e2g3 e4g3 h2g3 d7d6 g3g4
+! ask	game=one	fen=r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1	moves=e2a6	depth=6
+! cancel	ask=1
+> stop
+< info depth 16 seldepth 26 multipv 1 score cp -218 lowerbound nodes 245147 nps 778244 hashfull 83 time 315 pv d5e6 a6e2
+< bestmove d5e6 ponder a6e2
+> position fen r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1 moves e2a6
+> go depth 6
+< info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+< info depth 1 seldepth 7 multipv 1 score cp 222 nodes 84 nps 84000 hashfull 0 time 1 pv h3g2
+< info depth 2 seldepth 3 multipv 1 score cp 222 nodes 134 nps 134000 hashfull 0 time 1 pv h3g2 f3g2
+< info depth 3 seldepth 5 multipv 1 score cp 222 nodes 182 nps 182000 hashfull 0 time 1 pv h3g2 f3g2 b4c3
+< info depth 4 seldepth 6 multipv 1 score cp 222 nodes 236 nps 236000 hashfull 0 time 1 pv h3g2 f3g2 b4c3 d2c3
+< info depth 5 seldepth 7 multipv 1 score cp 222 nodes 295 nps 295000 hashfull 0 time 1 pv h3g2 f3g2 b4c3 d2c3 e6d5
+< info depth 6 seldepth 8 multipv 1 score cp 237 nodes 1388 nps 694000 hashfull 0 time 2 pv h3g2 h1g1
+< bestmove h3g2 ponder h1g1
+! ask	game=two	fen=rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1	depth=4
+> ucinewgame
+> isready
+! cancel	ask=3
+! ask	game=two	fen=rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1	moves=f1g3	depth=4
+< readyok
+> position fen rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1 moves f1g3
+> go depth 4
+< info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+< info depth 1 seldepth 2 multipv 1 score cp 43 nodes 20 nps 20000 hashfull 0 time 1 pv h7h5
+< info depth 2 seldepth 3 multipv 1 score cp 70 nodes 47 nps 47000 hashfull 0 time 1 pv h7h5
+< info depth 3 seldepth 4 multipv 1 score cp 38 nodes 811 nps 811000 hashfull 0 time 1 pv h7h5 h2h4 d7d6
+< info depth 4 seldepth 5 multipv 1 score cp 26 nodes 1298 nps 649000 hashfull 0 time 2 pv h7h5 h2h4 d7d6 d2d3
+< bestmove h7h5 ponder h2h4
+! ask	game=two	fen=rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1	moves=f1g3 f8g6	movetime=600
+> position fen rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1 moves f1g3 f8g6
+> go movetime 600
+< info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+< info depth 1 seldepth 3 multipv 1 score cp 65 nodes 24 nps 24000 hashfull 0 time 1 pv h2h4
+< info depth 2 seldepth 6 multipv 1 score cp 35 nodes 490 nps 490000 hashfull 0 time 1 pv e2e3
+< info depth 3 seldepth 8 multipv 1 score cp 37 nodes 882 nps 882000 hashfull 0 time 1 pv h2h4 h7h5 c2c4 c7c5 e2e3 e7e6
+< info depth 4 seldepth 8 multipv 1 score cp 36 nodes 965 nps 965000 hashfull 0 time 1 pv h2h4 h7h5 c2c4 c7c5 e2e3 e7e6
+< info depth 5 seldepth 6 multipv 1 score cp 36 nodes 1022 nps 1022000 hashfull 0 time 1 pv h2h4 h7h5 c2c4 c7c5 e2e3
+< info depth 6 seldepth 8 multipv 1 score cp 36 nodes 1092 nps 1092000 hashfull 0 time 1 pv h2h4 h7h5 c2c4 c7c5 e2e3 e7e6
+< info depth 7 seldepth 11 multipv 1 score cp 47 nodes 2247 nps 1123500 hashfull 0 time 2 pv h2h4 h7h5 d2d4 d7d6 e2e4 e7e6 d1h5 d8h4 h5g6 f7g6
+< info depth 8 seldepth 16 multipv 1 score cp 34 nodes 6742 nps 963142 hashfull 2 time 7 pv h2h4 h7h5 d2d4 d7d6
+< info depth 9 seldepth 16 multipv 1 score cp 34 nodes 9880 nps 988000 hashfull 3 time 10 pv h2h4 h7h5 e2e3 e7e6 d1h5 g6h4 d2d4 d7d5
+< info depth 10 seldepth 14 multipv 1 score cp 41 nodes 12293 nps 945615 hashfull 3 time 13 pv e2e3 e7e6 d2d4 c7c5 d4d5 e6d5 b1c3 c8c6
+< info depth 11 seldepth 22 multipv 1 score cp 37 nodes 17297 nps 910368 hashfull 5 time 19 pv h2h4 h7h5 e2e3 e7e6 d2d4 d8h4 g3h5 c7c5 d4d5 e6d5 b1c3
+< info depth 12 seldepth 23 multipv 1 score cp 39 nodes 29859 nps 904818 hashfull 9 time 33 pv h2h4 h7h5 e2e3 e7e6 d2d4 c7c5 d1h5 d7d5 h5g6 f7g6 b1d2 h8h4 h1h4 d8h4 d2f3 h4f6 c2c4 c5d4 c4d5
+< info depth 13 seldepth 21 multipv 1 score cp 34 nodes 39766 nps 903772 hashfull 12 time 44 pv h2h4 h7h5 e2e3 e7e6 d2d4 c7c5 d1h5 c5d4 e3d4 g6h4 d4d5 e6d5 e1c3
+< info depth 14 seldepth 27 multipv 1 score cp 35 nodes 61162 nps 873742 hashfull 23 time 70 pv h2h4 h7h5 e2e3 e7e6 c2c4 d8h4 g3h5 c7c5 b1c3 d7d6 d1e2 h4e7 c1d1 b8c6
+< info depth 15 seldepth 22 multipv 1 score cp 36 nodes 85054 nps 876845 hashfull 31 time 97 pv h2h4 h7h5 e2e3 e7e6 c2c4 d8h4 g3h5 c7c5 c1c3 h8h7 d2d4 c5d4 e3d4 c8d8 d4d5
+! ask	game=two	fen=rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1	moves=f1g3 f8g6 d2d4	depth=3
+! cancel	ask=6
+< info depth 16 seldepth 24 multipv 1 score cp 34 nodes 104541 nps 863975 hashfull 37 time 121 pv h2h4 h7h5 e2e3 e7e6 c2c4 d7d6 d2d4 g6h4 e1c3 f7f5 b1d2
+< info depth 17 seldepth 27 multipv 1 score cp 30 nodes 245314 nps 817713 hashfull 87 time 300 pv h2h4 h7h5 e2e3 e7e6 d1h5 g6h4 d2d4 h4f5 g3f5 e6f5 c2c4 d7d6 c1c2 b8d7 h5f3
+< info depth 18 seldepth 34 multipv 1 score cp 38 nodes 449482 nps 809877 hashfull 158 time 555 pv h2h4 h7h5 d2d4 d7d6 b1d2 e7e6 d2f3 c7c5 c2c3 e8c6 f3g5
+< info depth 19 seldepth 26 multipv 1 score cp 32 upperbound nodes 479449 nps 799081 hashfull 168 time 600 pv h2h4 h7h5
+< bestmove h2h4 ponder h7h5
+
+conversation	a-session-whose-engine-ends
+! start
+> uci
+< Stockfish 19 WASM by the Stockfish developers (see AUTHORS file)
+< id name Stockfish 19 WASM
+< id author the Stockfish developers (see AUTHORS file)
+< 
+< option name Threads type spin default 1 min 1 max 1
+< option name Hash type spin default 16 min 1 max 33554432
+< option name Clear Hash type button
+< option name Ponder type check default false
+< option name MultiPV type spin default 1 min 1 max 256
+< option name Skill Level type spin default 20 min 0 max 20
+< option name Move Overhead type spin default 10 min 0 max 5000
+< option name nodestime type spin default 0 min 0 max 10000
+< option name UCI_Chess960 type check default false
+< option name UCI_LimitStrength type check default false
+< option name UCI_Elo type spin default 1320 min 1320 max 3190
+< option name UCI_ShowWDL type check default false
+< option name EvalFile type string default nn-1a298aa575a0.nnue
+< uciok
+! ask	game=one	fen=r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1	movetime=3000
+> setoption name UCI_Chess960 value true
+> setoption name Threads value 1
+> setoption name Hash value 16
+> setoption name MultiPV value 1
+> setoption name UCI_ShowWDL value false
+> setoption name Skill Level value 20
+> setoption name UCI_LimitStrength value false
+> ucinewgame
+> isready
+< readyok
+> position fen r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1
+> go movetime 3000
+< info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+< info depth 1 seldepth 8 multipv 1 score cp -139 nodes 119 nps 29750 hashfull 0 time 4 pv e2a6 b4c3 d2c3 e6d5
+< info depth 2 seldepth 8 multipv 1 score cp -96 nodes 184 nps 36800 hashfull 0 time 5 pv e2a6 h3g2
+< info depth 3 seldepth 8 multipv 1 score cp -109 nodes 283 nps 56600 hashfull 0 time 5 pv e2a6 h3g2 f3g2 b4c3 d2c3 e6d5
+< info depth 4 seldepth 8 multipv 1 score cp -109 nodes 356 nps 71200 hashfull 0 time 5 pv e2a6 h3g2 f3g2 b4c3 d2c3 e6d5
+< info depth 5 seldepth 8 multipv 1 score cp -109 nodes 443 nps 88600 hashfull 0 time 5 pv e2a6 h3g2 f3g2 b4c3 d2c3 e6d5
+< info depth 6 seldepth 8 multipv 1 score cp -109 nodes 513 nps 102600 hashfull 0 time 5 pv e2a6 h3g2 f3g2 b4c3 d2c3 e6d5
+< info depth 7 seldepth 17 multipv 1 score cp -184 nodes 3009 nps 273545 hashfull 1 time 11 pv e2a6 b4c3 d2c3 e6d5 e5g4 h3g2 g4f6 g7f6
+< info depth 8 seldepth 17 multipv 1 score cp -172 nodes 3630 nps 302500 hashfull 1 time 12 pv e2a6 e6d5 c3d5 f6d5 e4d5 h3g2
+< info depth 9 seldepth 14 multipv 1 score cp -174 nodes 8922 nps 424857 hashfull 4 time 21 pv e2a6 h3g2 h1g1 e6d5 c3d5 f6d5 e5d3 h8h4
+< info depth 10 seldepth 16 multipv 1 score cp -188 nodes 13120 nps 468571 hashfull 6 time 28 pv e2a6 h3g2 h1g1 e6d5 c3d5 b6d5 e1a1 e7e5 e4d5 f6e4 d1e1 e5b2 c1d1 b2b1 d2c1
+< info depth 11 seldepth 16 multipv 1 score cp -188 nodes 13402 nps 478642 hashfull 6 time 28 pv e2a6 h3g2 h1g1 e6d5 c3d5 b6d5 e1a1 e7e5 e4d5 f6e4 d1e1 e5b2 c1d1 b2b1 d2c1
+< info depth 12 seldepth 28 multipv 1 score cp -196 nodes 49328 nps 566988 hashfull 18 time 87 pv d5e6 a6e2 c3e2 e7e6 d2f4 h8h5 e5d3 e6e4 f3e4 f6e4 e1h1
+< info depth 13 seldepth 27 multipv 1 score cp -217 nodes 119236 nps 644518 hashfull 41 time 185 pv d5e6 a6e2 c3e2 e7e6 d2f4 h3g2 f3g2 h8h4 e5d3 f6e4 e1h1
+! ask	game=one	fen=r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w HAha - 0 1	moves=e2a6	depth=6
+! gone	reason=the engine ended
+
+conversation	a-session-with-several-limits
+! start
+> uci
+< Stockfish 19 WASM by the Stockfish developers (see AUTHORS file)
+< id name Stockfish 19 WASM
+< id author the Stockfish developers (see AUTHORS file)
+< 
+< option name Threads type spin default 1 min 1 max 1
+< option name Hash type spin default 16 min 1 max 33554432
+< option name Clear Hash type button
+< option name Ponder type check default false
+< option name MultiPV type spin default 1 min 1 max 256
+< option name Skill Level type spin default 20 min 0 max 20
+< option name Move Overhead type spin default 10 min 0 max 5000
+< option name nodestime type spin default 0 min 0 max 10000
+< option name UCI_Chess960 type check default false
+< option name UCI_LimitStrength type check default false
+< option name UCI_Elo type spin default 1320 min 1320 max 3190
+< option name UCI_ShowWDL type check default false
+< option name EvalFile type string default nn-1a298aa575a0.nnue
+< uciok
+! ask	game=one	fen=rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1	moves=f1g3 f8g6	depth=6	movetime=10000
+> setoption name UCI_Chess960 value true
+> setoption name Threads value 1
+> setoption name Hash value 16
+> setoption name MultiPV value 1
+> setoption name UCI_ShowWDL value false
+> setoption name Skill Level value 20
+> setoption name UCI_LimitStrength value false
+> ucinewgame
+> isready
+< readyok
+> position fen rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1 moves f1g3 f8g6
+> go depth 6 movetime 10000
+< info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+< info depth 1 seldepth 2 multipv 1 score cp 79 nodes 22 nps 7333 hashfull 0 time 3 pv h2h4
+< info depth 2 seldepth 3 multipv 1 score cp 127 nodes 51 nps 17000 hashfull 0 time 3 pv h2h4
+< info depth 3 seldepth 9 multipv 1 score cp 49 nodes 756 nps 151200 hashfull 0 time 5 pv e2e3 c7c5 h2h4 h7h5 d1h5 e7e6 h5g6
+< info depth 4 seldepth 7 multipv 1 score cp 51 nodes 1183 nps 197166 hashfull 0 time 6 pv h2h4 h7h5 d2d4 e7e6
+< info depth 5 seldepth 7 multipv 1 score cp 52 nodes 1234 nps 205666 hashfull 0 time 6 pv h2h4 h7h5 d2d4 e7e6 c2c4
+< info depth 6 seldepth 7 multipv 1 score cp 61 nodes 1562 nps 260333 hashfull 0 time 6 pv d2d4 e7e6
+< bestmove d2d4 ponder e7e6
+! ask	game=one	fen=rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1	moves=f1g3 f8g6	depth=40	movetime=300	fresh=true
+> ucinewgame
+> isready
+< readyok
+> position fen rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1 moves f1g3 f8g6
+> go depth 40 movetime 300
+< info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+< info depth 1 seldepth 2 multipv 1 score cp 79 nodes 22 nps 22000 hashfull 0 time 1 pv h2h4
+< info depth 2 seldepth 3 multipv 1 score cp 127 nodes 51 nps 51000 hashfull 0 time 1 pv h2h4
+< info depth 3 seldepth 9 multipv 1 score cp 49 nodes 756 nps 756000 hashfull 0 time 1 pv e2e3 c7c5 h2h4 h7h5 d1h5 e7e6 h5g6
+< info depth 4 seldepth 7 multipv 1 score cp 51 nodes 1183 nps 591500 hashfull 0 time 2 pv h2h4 h7h5 d2d4 e7e6
+< info depth 5 seldepth 7 multipv 1 score cp 52 nodes 1234 nps 617000 hashfull 0 time 2 pv h2h4 h7h5 d2d4 e7e6 c2c4
+< info depth 6 seldepth 7 multipv 1 score cp 61 nodes 1562 nps 781000 hashfull 0 time 2 pv d2d4 e7e6
+< info depth 7 seldepth 9 multipv 1 score cp 48 nodes 5392 nps 674000 hashfull 2 time 8 pv h2h4 h7h5 e2e3 c7c5 d1h5 d7d5 h5g6 f7g6
+< info depth 8 seldepth 16 multipv 1 score cp 24 nodes 10820 nps 772857 hashfull 5 time 14 pv h2h4 h7h5 e2e3 e7e6 d1h5 g6h4 d2d4 d7d5
+< info depth 9 seldepth 15 multipv 1 score cp 25 nodes 11947 nps 796466 hashfull 5 time 15 pv h2h4 h7h5 d2d4 d7d6 e2e3 e7e5 d4e5 d6e5
+< info depth 10 seldepth 15 multipv 1 score cp 27 nodes 13137 nps 772764 hashfull 5 time 17 pv h2h4 h7h5 e2e3 e7e6 d2d4 d7d5 c2c4 d8h4 c4d5 e6d5
+< info depth 11 seldepth 18 multipv 1 score cp 27 nodes 21817 nps 808037 hashfull 8 time 27 pv h2h4 h7h5 d2d4 e7e6 e2e4 d8h4 g3h5 d7d6 c1e3
+< info depth 12 seldepth 15 multipv 1 score cp 32 nodes 27415 nps 830757 hashfull 9 time 33 pv h2h4 h7h5 d2d4 e7e6 e2e3 c7c5 d4d5 e6d5 b1c3 c8c6
+< info depth 13 seldepth 23 multipv 1 score cp 23 nodes 52021 nps 812828 hashfull 15 time 64 pv h2h4 h7h5 d2d4 e7e6 e2e4 d8h4 g3h5 d7d6 c1e3 c8d8 c2c4
+< info depth 14 seldepth 18 multipv 1 score cp 28 nodes 55909 nps 822191 hashfull 16 time 68 pv h2h4 h7h5 d2d4 e7e6 e2e4 d8h4 g3h5 d7d6 b1c3 c8d8 d1e2 b8c6 c1d1 e6e5 d4d5
+< info depth 15 seldepth 22 multipv 1 score cp 24 nodes 79613 nps 812377 hashfull 25 time 98 pv h2h4 h7h5 d2d4 e7e6 e2e4 d8h4 g3h5 d7d5 e4d5 e6d5 c2c4 d5c4 c1c4 b8c6 d4d5 c6e5 c4e4 c8d8
+< info depth 16 seldepth 31 multipv 1 score cp 19 nodes 185186 nps 781375 hashfull 65 time 237 pv h2h4 h7h5 e2e4 b8c6 d1h5 e7e5 c1d1 d8h4 d2d3 c8d8 g3f5 h4g5 g2g3
+< info depth 17 seldepth 24 multipv 1 score cp 19 upperbound nodes 230818 nps 769393 hashfull 80 time 300 pv h2h4 h7h5
+< bestmove h2h4 ponder h7h5
+! ask	game=one	fen=rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1	moves=f1g3 f8g6	depth=40	nodes=20000	fresh=true
+> ucinewgame
+> isready
+< readyok
+> position fen rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1 moves f1g3 f8g6
+> go depth 40 nodes 20000
+< info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+< info depth 1 seldepth 2 multipv 1 score cp 79 nodes 22 nps 22000 hashfull 0 time 1 pv h2h4
+< info depth 2 seldepth 3 multipv 1 score cp 127 nodes 51 nps 51000 hashfull 0 time 1 pv h2h4
+< info depth 3 seldepth 9 multipv 1 score cp 49 nodes 756 nps 756000 hashfull 0 time 1 pv e2e3 c7c5 h2h4 h7h5 d1h5 e7e6 h5g6
+< info depth 4 seldepth 7 multipv 1 score cp 51 nodes 1183 nps 591500 hashfull 0 time 2 pv h2h4 h7h5 d2d4 e7e6
+< info depth 5 seldepth 7 multipv 1 score cp 52 nodes 1234 nps 617000 hashfull 0 time 2 pv h2h4 h7h5 d2d4 e7e6 c2c4
+< info depth 6 seldepth 7 multipv 1 score cp 61 nodes 1562 nps 781000 hashfull 0 time 2 pv d2d4 e7e6
+< info depth 7 seldepth 9 multipv 1 score cp 48 nodes 5392 nps 770285 hashfull 2 time 7 pv h2h4 h7h5 e2e3 c7c5 d1h5 d7d5 h5g6 f7g6
+< info depth 8 seldepth 16 multipv 1 score cp 24 nodes 10820 nps 901666 hashfull 5 time 12 pv h2h4 h7h5 e2e3 e7e6 d1h5 g6h4 d2d4 d7d5
+< info depth 9 seldepth 15 multipv 1 score cp 25 nodes 11947 nps 919000 hashfull 5 time 13 pv h2h4 h7h5 d2d4 d7d6 e2e3 e7e5 d4e5 d6e5
+< info depth 10 seldepth 15 multipv 1 score cp 27 nodes 13137 nps 875800 hashfull 5 time 15 pv h2h4 h7h5 e2e3 e7e6 d2d4 d7d5 c2c4 d8h4 c4d5 e6d5
+< info depth 11 seldepth 18 multipv 1 score cp 24 lowerbound nodes 20009 nps 869956 hashfull 8 time 23 pv h2h4 h7h5
+< bestmove h2h4 ponder h7h5
+! ask	game=one	fen=rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1	moves=f1g3 f8g6	depth=12	nodes=2000000	movetime=10000	fresh=true
+> ucinewgame
+> isready
+< readyok
+> position fen rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1 moves f1g3 f8g6
+> go depth 12 nodes 2000000 movetime 10000
+< info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+< info depth 1 seldepth 2 multipv 1 score cp 79 nodes 22 nps 22000 hashfull 0 time 1 pv h2h4
+< info depth 2 seldepth 3 multipv 1 score cp 127 nodes 51 nps 51000 hashfull 0 time 1 pv h2h4
+< info depth 3 seldepth 9 multipv 1 score cp 49 nodes 756 nps 756000 hashfull 0 time 1 pv e2e3 c7c5 h2h4 h7h5 d1h5 e7e6 h5g6
+< info depth 4 seldepth 7 multipv 1 score cp 51 nodes 1183 nps 1183000 hashfull 0 time 1 pv h2h4 h7h5 d2d4 e7e6
+< info depth 5 seldepth 7 multipv 1 score cp 52 nodes 1234 nps 1234000 hashfull 0 time 1 pv h2h4 h7h5 d2d4 e7e6 c2c4
+< info depth 6 seldepth 7 multipv 1 score cp 61 nodes 1562 nps 1562000 hashfull 0 time 1 pv d2d4 e7e6
+< info depth 7 seldepth 9 multipv 1 score cp 48 nodes 5392 nps 898666 hashfull 2 time 6 pv h2h4 h7h5 e2e3 c7c5 d1h5 d7d5 h5g6 f7g6
+< info depth 8 seldepth 16 multipv 1 score cp 24 nodes 10820 nps 983636 hashfull 5 time 11 pv h2h4 h7h5 e2e3 e7e6 d1h5 g6h4 d2d4 d7d5
+< info depth 9 seldepth 15 multipv 1 score cp 25 nodes 11947 nps 995583 hashfull 5 time 12 pv h2h4 h7h5 d2d4 d7d6 e2e3 e7e5 d4e5 d6e5
+< info depth 10 seldepth 15 multipv 1 score cp 27 nodes 13137 nps 1010538 hashfull 5 time 13 pv h2h4 h7h5 e2e3 e7e6 d2d4 d7d5 c2c4 d8h4 c4d5 e6d5
+< info depth 11 seldepth 18 multipv 1 score cp 27 nodes 21817 nps 948565 hashfull 8 time 23 pv h2h4 h7h5 d2d4 e7e6 e2e4 d8h4 g3h5 d7d6 c1e3
+< info depth 12 seldepth 15 multipv 1 score cp 32 nodes 27415 nps 979107 hashfull 9 time 28 pv h2h4 h7h5 d2d4 e7e6 e2e3 c7c5 d4d5 e6d5 b1c3 c8c6
+< bestmove h2h4 ponder h7h5
+
+conversation	a-session-with-options-the-engine-does-not-take
+! start
+> uci
+< Stockfish 19 WASM by the Stockfish developers (see AUTHORS file)
+< id name Stockfish 19 WASM
+< id author the Stockfish developers (see AUTHORS file)
+< 
+< option name Threads type spin default 1 min 1 max 1
+< option name Hash type spin default 16 min 1 max 33554432
+< option name Clear Hash type button
+< option name Ponder type check default false
+< option name MultiPV type spin default 1 min 1 max 256
+< option name Skill Level type spin default 20 min 0 max 20
+< option name Move Overhead type spin default 10 min 0 max 5000
+< option name nodestime type spin default 0 min 0 max 10000
+< option name UCI_Chess960 type check default false
+< option name UCI_LimitStrength type check default false
+< option name UCI_Elo type spin default 1320 min 1320 max 3190
+< option name UCI_ShowWDL type check default false
+< option name EvalFile type string default nn-1a298aa575a0.nnue
+< uciok
+! ask	game=one	fen=rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1	moves=f1g3 f8g6	depth=4	threads=64
+! ask	game=one	fen=rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1	moves=f1g3 f8g6	depth=4	tablebases=/tablebases
+! ask	game=one	fen=rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1	moves=f1g3 f8g6	depth=4	elo=100
+! ask	game=one	fen=rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1	moves=f1g3 f8g6	depth=4	elo=1500
+> setoption name UCI_Chess960 value true
+> setoption name Threads value 1
+> setoption name Hash value 16
+> setoption name MultiPV value 1
+> setoption name UCI_ShowWDL value false
+> setoption name Skill Level value 20
+> setoption name UCI_LimitStrength value true
+> setoption name UCI_Elo value 1500
+> ucinewgame
+> isready
+< readyok
+> position fen rnqbbnkr/pppppppp/8/8/8/8/PPPPPPPP/RNQBBNKR w HAha - 0 1 moves f1g3 f8g6
+> go depth 4
+< info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+< info depth 1 seldepth 2 multipv 1 score cp 79 nodes 97 nps 48500 hashfull 0 time 2 pv h2h4
+< info depth 2 seldepth 3 multipv 1 score cp 130 nodes 969 nps 242250 hashfull 0 time 4 pv h2h4
+< info depth 3 seldepth 7 multipv 1 score cp 38 nodes 2010 nps 335000 hashfull 0 time 6 pv h2h4 h7h5
+< info depth 4 seldepth 5 multipv 1 score cp 38 nodes 2420 nps 403333 hashfull 0 time 6 pv h2h4 h7h5 d2d4 e7e6
+< bestmove e2e3 ponder e7e6
+
+conversation	values-the-engine-does-not-take
+> uci
+< Stockfish 19 WASM by the Stockfish developers (see AUTHORS file)
+< id name Stockfish 19 WASM
+< id author the Stockfish developers (see AUTHORS file)
+< 
+< option name Threads type spin default 1 min 1 max 1
+< option name Hash type spin default 16 min 1 max 33554432
+< option name Clear Hash type button
+< option name Ponder type check default false
+< option name MultiPV type spin default 1 min 1 max 256
+< option name Skill Level type spin default 20 min 0 max 20
+< option name Move Overhead type spin default 10 min 0 max 5000
+< option name nodestime type spin default 0 min 0 max 10000
+< option name UCI_Chess960 type check default false
+< option name UCI_LimitStrength type check default false
+< option name UCI_Elo type spin default 1320 min 1320 max 3190
+< option name UCI_ShowWDL type check default false
+< option name EvalFile type string default nn-1a298aa575a0.nnue
+< uciok
+> setoption name Threads value 64
+> isready
+< readyok
+> setoption name Skill Level value 99
+> isready
+< readyok
+> setoption name UCI_Elo value 100
+> isready
+< readyok
+> setoption name NoSuchThing value 1
+> isready
+< No such option: NoSuchThing
+< readyok

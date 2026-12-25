@@ -3,6 +3,10 @@
  * answers one call at a time. Everything it needs is bundled into this one
  * file, and the `.wasm` sits beside it, so the two can be served from
  * anywhere together.
+ *
+ * It also holds one conversation with an engine, beside the game the engine
+ * is asked about. It holds no engine: the page does, and tells this what
+ * the engine wrote.
  */
 import { instantiate } from "@d0paminedriven/chessdown-wasm/workerd";
 import type { Wire } from "./protocol.ts";
@@ -26,6 +30,9 @@ interface Held {
 
 /** The one game. Beginning another puts it in this one's place. */
 let held: Held | undefined;
+
+/** The one conversation with an engine. It begins when it is first told anything. */
+let session: InstanceType<Build["Session"]> | undefined;
 
 /** Says a thing to the page, checked against what the page expects to hear. */
 function tell(said: Wire.WorkerToPage) {
@@ -212,6 +219,67 @@ function answer(build: Build, call: Wire.PageToWorker.Call) {
   }
 }
 
+/**
+ * Tells the conversation with an engine one thing that happened, and gives
+ * what came of it. What is asked is asked about the game the worker holds,
+ * under the name the page gave it.
+ */
+function came(build: Build, told: Wire.PageToWorker.Told) {
+  const { id } = told;
+  // An engine that is started is a new engine, and what was said to the one before it is
+  // no part of what is said to this one.
+  if (told.verb === "start") {
+    session = new build.Session();
+    return {
+      type: "came",
+      id,
+      verb: told.verb,
+      value: session.start()
+    } as const;
+  }
+  session ??= new build.Session();
+  switch (told.verb) {
+    case "ask": {
+      const here = playing();
+      const [ask] = told.args;
+      return {
+        type: "came",
+        id,
+        verb: told.verb,
+        value: session.ask(here.game, { ...ask, gameId: here.gameId })
+      } as const;
+    }
+    case "cancel":
+      return {
+        type: "came",
+        id,
+        verb: told.verb,
+        value: session.cancel(...told.args)
+      } as const;
+    case "read":
+      return {
+        type: "came",
+        id,
+        verb: told.verb,
+        value: session.read(...told.args)
+      } as const;
+    case "gone":
+      return {
+        type: "came",
+        id,
+        verb: told.verb,
+        value: session.gone(...told.args)
+      } as const;
+    case "fitOptions":
+      return {
+        type: "came",
+        id,
+        verb: told.verb,
+        value: session.fitOptions(...told.args)
+      } as const;
+  }
+}
+
 /** The build, started once. Every call waits on it. */
 const starting = start();
 
@@ -230,7 +298,7 @@ globalThis.addEventListener(
         return;
       }
       try {
-        tell(answer(build, data));
+        tell(data.type === "told" ? came(build, data) : answer(build, data));
       } catch (error) {
         tell({ type: "failed", id: data.id, message: message(error) });
       }
